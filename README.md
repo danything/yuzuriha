@@ -46,7 +46,7 @@ assets/blades.css 生成物。Blades（Pico）の部品を build-web.ts が node
 assets/favicon.svg, assets/apple-touch-icon.png  アイコン（手書き）
 assets/gsi/       地理院の注記の層 (anno.json) とスプライト。tools/gsi/build.ts の生成物だが Git に入れる
 assets/main.js    生成物。maplibre-gl.* も生成時に置かれる
-Dockerfile        実行イメージ。node_modules は入らない（実行時の依存が無いため）
+Dockerfile        実行イメージ。server.ts を bun build --compile --trim で 1 つの実行ファイルにし、distroless (glibc だけ) に置く
 compose.yml       ローカル実行。認証情報は compose.override.yml で上書きする
 deploy/           自宅クラスタ用のマニフェスト。ArgoCD が追従してデプロイする
 data/             生成物。すべて Git 管理外
@@ -70,7 +70,7 @@ bun app.ts json         # 生データから map.json を作る
 bun build-web.ts        # src/main.ts を assets/ に書き出す
 bun tools/gsi/build.ts  # 地理院の注記の層とスプライトを assets/gsi/ に写し直す
 bun run dev             # フロントをビルドして http://localhost:5173/ で確認
-bun server.ts           # 配信のみ (BUILD_CRON を入れると定期ビルドも走る)
+bun server.ts           # 配信のみ (BUILD_CRON を入れると定期ビルドも走る)。引数を付けると app.ts と同じ
 bun run lint            # bun lint (Bun の既定の規則) と書式 (bun fmt --check)。直すのは bun run format
 bun check               # 型
 bun test                # テスト
@@ -281,6 +281,7 @@ sonae の形（写真に道路と地名を重ねる）にそろえるため、�
 `deploy/deployment.yaml` のタグをそのビルドの sha に書き換えて `main` に直接
 コミットする。ArgoCD はそのタグの変化を差分として検知して自動でロールアウト
 するので、手動で `kubectl rollout restart` する必要はない。
+イメージに bun は無いので、クラスタで手で回すときは `kubectl -n yuzuriha exec deploy/yuzuriha -- ./yuzuriha fetch` (`geocode`・`json` も app.ts と同じ)。
 
 `y.doany.io` は自宅に向け直し済みで、GitHub Pages（独自ドメインを含む）も
 削除した。これにより `5ym.github.io/zero-owner/` からのリダイレクトは消えている。
