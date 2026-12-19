@@ -18,6 +18,12 @@ import {
   stampAssetUrls,
 } from "./versioning.ts";
 
+// イメージには bun が無いので、引数を付けたら app.ts の CLI として動く
+if (Bun.argv.length > 2) {
+  await import("./app.ts");
+  process.exit(0);
+}
+
 const port = Number(Bun.env.PORT ?? 5173);
 /** 空なら定期ビルドをしない。ローカルでは未設定のまま使う */
 const BUILD_CRON = Bun.env.BUILD_CRON ?? "";
