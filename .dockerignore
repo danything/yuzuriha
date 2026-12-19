@@ -6,7 +6,6 @@ site
 deploy
 README.md
 LICENSE
-.oxlintrc.json
 bunfig.toml
 tsconfig.json
 renovate.json

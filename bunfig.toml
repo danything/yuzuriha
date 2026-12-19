@@ -1,8 +1,3 @@
-# 整形 (`bun fmt`。`package.json` の format・lint から呼ぶ)。書き方は既定のまま、外すものだけ
+# SOPS が書くファイルは整形しない (sops edit のたびにインデント 4 で書き直す)
 [fmt]
-# import を並べ替える (組の分け方は既定のまま。副作用だけの import は動かさない)
-sortImports = true
-ignorePatterns = [
-  # SOPS が書くファイル (sops edit のたびにインデント 4 で書き直す)
-  "deploy/*.sops.yaml",
-]
+ignorePatterns = ["deploy/*.sops.yaml"]
