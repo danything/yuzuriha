@@ -41,7 +41,7 @@ spec:
           # Built, pushed, and this tag bumped by
           # .github/workflows/docker-publish.yml on every push to main --
           # ArgoCD picks up the change here and rolls it out on its own.
-          image: ghcr.io/danything/yuzuriha:4c09181a9ebe854266764fdfc9bb670046afaa79
+          image: ghcr.io/danything/yuzuriha:6da0850d60374431637f07f35fe0661141a23e4d
           imagePullPolicy: Always
           ports:
             - containerPort: 5173
