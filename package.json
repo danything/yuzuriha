@@ -2,16 +2,7 @@
   "name": "yuzuriha",
   "private": true,
   "scripts": {
-    "start": "bun server.ts",
-    "build:web": "bun build-web.ts",
-    "build": "bun app.ts",
-    "fetch": "bun app.ts fetch",
-    "geocode": "bun app.ts geocode",
-    "gsi": "bun tools/gsi/build.ts",
-    "json": "bun app.ts json",
     "dev": "bun build-web.ts && bun server.ts",
-    "typecheck": "bun check",
-    "test": "bun test",
     "lint": "bun lint && bun fmt --check",
     "format": "bun lint --fix && bun fmt"
   },

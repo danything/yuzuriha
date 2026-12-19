@@ -40,7 +40,7 @@ src/places.ts     地名・住所の検索の問い合わせ（国土地理院�
 src/place-search.ts 検索の欄の場所の候補（一覧の絞り込みは src/main.ts）
 src/locate.ts     現在地を自動で始めるかの決め方と、現在地の点と誤差の円
 build-web.ts      src/ を assets/ に書き出す
-tools/gsi/build.ts 地理院地図Vector の注記の層とスプライトを assets/gsi/ に写す（bun run gsi）
+tools/gsi/build.ts 地理院地図Vector の注記の層とスプライトを assets/gsi/ に写す（bun tools/gsi/build.ts）
 assets/styles.css 見た目（ここは手書き。sonae の app.css のトークンを写したもの。下の「画面」）
 assets/blades.css 生成物。Blades（Pico）の部品を build-web.ts が node_modules から 1 つにまとめて置く
 assets/favicon.svg, assets/apple-touch-icon.png  アイコン（手書き）
@@ -67,13 +67,13 @@ bun app.ts fetch        # すべての取得元から取得する
 bun app.ts fetch fm     # 1つの取得元だけ（fm / md / ni / ie / zz）
 bun app.ts geocode      # 座標が無い物件の住所を国土地理院APIで引く
 bun app.ts json         # 生データから map.json を作る
-bun run build:web       # src/main.ts を assets/ に書き出す
-bun run gsi             # 地理院の注記の層とスプライトを assets/gsi/ に写し直す
+bun build-web.ts        # src/main.ts を assets/ に書き出す
+bun tools/gsi/build.ts  # 地理院の注記の層とスプライトを assets/gsi/ に写し直す
 bun run dev             # フロントをビルドして http://localhost:5173/ で確認
-bun run start           # 配信のみ (BUILD_CRON を入れると定期ビルドも走る)
-bun run lint            # bun lint (.oxlintrc.json を読む) と書式 (bun fmt --check)。直すのは bun run format
-bun run typecheck       # 型 (bun check)
-bun run test            # テスト (bun test)
+bun server.ts           # 配信のみ (BUILD_CRON を入れると定期ビルドも走る)
+bun run lint            # bun lint (Bun の既定の規則) と書式 (bun fmt --check)。直すのは bun run format
+bun check               # 型
+bun test                # テスト
 ```
 
 取得元を足すときは `sources/` にファイルを1つ作り、`sources/index.ts` の
@@ -209,7 +209,7 @@ Blue Marble は隅の短い出典には足さない（NASA は常に見える出
 - [README](https://github.com/gsi-cyberjapan/optimal_bvmap) は国土地理院コンテンツ利用規約（公共データ利用規約 第 1.0 版）で使えるとしている。出典は「国土地理院最適化ベクトルタイル」と書き、加工したことも書く
 - **字体（glyphs）は読まない。** MapLibre 6 はスタイルに `glyphs` の URL が無いと、字を端末の字体でその場で描く。
   字体の名前は `"Noto Sans JP", sans-serif`（入っていない端末は既定のゴシック）。前はクラスタの件数だけ MapLibre の配布のフォントを外から読んでいたが、それもやめた
-- 注記とスプライトを写し直すときは `bun run gsi`（コンテナの中で。`tools/gsi/build.ts` の頭のコメント）。
+- 注記とスプライトを写し直すときは `bun tools/gsi/build.ts`（コンテナの中で。`tools/gsi/build.ts` の頭のコメント）。
   スプライトの `std@2x.*` は上流でも `std.*` と同じファイル（2026-11-16 に確かめた）なので、中身が同じなのは写し損ないではない
 
 前は Esri World Imagery を既定にして、国土地理院の写真・淡色地図への切替と Esri の地名ラベルを置いていた。
