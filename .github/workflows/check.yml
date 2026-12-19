@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # bun fmt は 1.4.4 から
+      # bun lint・bun check は 1.5.0 から (bun fmt は 1.4.4 から)
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.5.0
