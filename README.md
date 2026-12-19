@@ -71,8 +71,8 @@ bun run build:web       # src/main.ts を assets/ に書き出す
 bun run gsi             # 地理院の注記の層とスプライトを assets/gsi/ に写し直す
 bun run dev             # フロントをビルドして http://localhost:5173/ で確認
 bun run start           # 配信のみ (BUILD_CRON を入れると定期ビルドも走る)
-bun run lint            # oxlint と書式 (bun fmt --check)。直すのは bun run format
-bun run typecheck       # 型
+bun run lint            # bun lint (.oxlintrc.json を読む) と書式 (bun fmt --check)。直すのは bun run format
+bun run typecheck       # 型 (bun check)
 bun run test            # テスト (bun test)
 ```
 
