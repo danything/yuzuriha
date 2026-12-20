@@ -1,6 +1,6 @@
 /**
  * 収集のサブコマンド (`json`) を外から動かす。生データ (Bun 版で作った golden) から map.json を作り、
- * golden の map.json と同じになるか (作った時刻を除く)。Bun 版と .NET 版の両方に同じものを流す。
+ * golden の map.json と同じになるか (作った時刻を除く)。移すときは Bun 版にも流した。
  */
 import { expect, test } from "bun:test";
 import { cpSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";

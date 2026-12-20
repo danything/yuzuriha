@@ -34,7 +34,7 @@ export const GSI_VECTOR_URL =
 /** 地図の字に使う端末の字体 (字体のファイルは外から読まない。tools/gsi.ts と同じ) */
 export const TEXT_FONT = ["Noto Sans JP", "sans-serif"];
 
-/* 取得元をまたいで揃えた語（build.ts で正規化してある） */
+/* 取得元をまたいで揃えた語（サーバーの Collect/Builder.cs で正規化してある） */
 export const STATUS_COLORS: Record<string, string> = {
   募集中: "#34d399",
   商談中: "#fbbf24",
