@@ -22,7 +22,7 @@ test("生データから map.json を作る", async () => {
     const proc = Bun.spawnSync([bin, "json"], { cwd: dir });
     expect(proc.exitCode).toBe(0);
     expect(proc.stdout.toString()).toContain(
-      "map.json 出力完了 (19 件 / うち住所から推定 17 件 / 座標なし 1 件 / 価格で除外 1 件)",
+      "map.json 出力完了 (16 件 / うち住所から推定 14 件 / 座標なし 1 件 / 価格で除外 1 件)",
     );
     const made = await Bun.file(join(dir, "data/map.json")).json();
     const expected = await Bun.file(join(golden, "map.json")).json();

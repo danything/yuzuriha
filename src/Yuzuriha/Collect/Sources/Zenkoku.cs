@@ -6,13 +6,16 @@ namespace Yuzuriha.Collect.Sources;
 /// <summary>生データ (data/zenkokuzeroen.json) の 1 件</summary>
 /// <param name="Key">b_id と r_id の組が物件を一意にする</param>
 /// <param name="Date">一覧に出ている掲載日 (YYYY-MM-DD)</param>
-public sealed record ZenkokuItem(string Key, string Url, string Label, string? Date, int Page);
+/// <param name="Mark">リンクの後ろの札 (「成約済み」「商談中」「注目」など)。札の無い古い生データは null</param>
+public sealed record ZenkokuItem(string Key, string Url, string Label, string? Date, int Page, string? Mark = null);
 
 /// <summary>
 /// 全国０円不動産 (一般社団法人全国０円不動産) から物件を取得する。
 ///
 /// 物件は地域ごとの固定ページに埋め込まれていて、1 件が <c>?detail=1&amp;b_id=..&amp;r_id=..</c> へのリンクとして並んでいる。
-/// リンクの文字列が「※成約済み【都道府県市町村】説明…」の形なので、そこから拾う。掲載日はリンクの手前に出ている。
+/// リンクの文字列が「【都道府県市町村】説明…」の形なので、そこから拾う。掲載日はリンクの手前、札 (<c>i.t-icon-tip</c>) はリンクの後ろに出ている。
+/// 決まった物件は頭に「※成約済み」「※掲載終了」「※取引中止」などが付き、札も「成約済み」「取引中止」になる。
+/// どちらかが成約・終了・中止を示すものは地図に載せない。
 ///
 /// サイトポリシーが「出所を明示することにより、引用、転載複製を行うことができます」と明記している唯一の取得元。
 /// </summary>
@@ -65,7 +68,8 @@ public sealed partial class Zenkoku : Source
             // 物件以外のリンクや、説明文の無いものは飛ばす
             if (!ids.Success || label.Length < 10) return;
             var key = $"{ids.Groups[1].Value}-{ids.Groups[2].Value}";
-            if (items.All(i => i.Key != key)) items.Add(new ZenkokuItem(key, $"{Base}{href}", label, d, page));
+            var mark = a.NextElementSibling is { } tip && tip.ClassList.Contains("t-icon-tip") ? Html.TextOf(tip) : null;
+            if (items.All(i => i.Key != key)) items.Add(new ZenkokuItem(key, $"{Base}{href}", label, d, page, mark is { Length: > 0 } ? mark : null));
         }
         Walk(Html.Parse(html));
         return items;
@@ -94,15 +98,32 @@ public sealed partial class Zenkoku : Source
         return a.Prefecture.Length == 0 ? "" : Text.NormalizeAddress(a.Prefecture, a.City, a.Rest);
     }
 
-    public override IEnumerable<string> AddressesOf(Context c) => Read(c).Select(AddressOf);
+    /// <summary>
+    /// 地図に出す状態。頭の「※…」と札のどちらかが成約・終了・中止なら null (載せない)、商談中なら「商談中」、
+    /// ほか (「※再募集」や札の「注目」「NEW」) は募集中
+    /// </summary>
+    public static string? StatusOf(ZenkokuItem item)
+    {
+        string[] marks = [Prefix().Match(item.Label).Groups[1].Value, item.Mark ?? ""];
+        if (marks.Any(m => Closed().IsMatch(m))) return null;
+        return marks.Any(m => m.Contains("商談", StringComparison.Ordinal)) ? "商談中" : "募集中";
+    }
+
+    public override IEnumerable<string> AddressesOf(Context c) =>
+        Read(c).Where(item => StatusOf(item) is not null).Select(AddressOf);
 
     public override Converted ToMapProperties(Context c, IReadOnlyDictionary<string, GeoHit?> geo)
     {
         var properties = new List<MapProperty>();
-        var unmapped = 0;
+        int unmapped = 0, closed = 0;
 
         foreach (var item in Read(c))
         {
+            if (StatusOf(item) is not { } status)
+            {
+                closed++;
+                continue;
+            }
             var address = AddressOf(item);
             if ((address.Length > 0 ? geo.GetValueOrDefault(address) : null) is not { } hit)
             {
@@ -111,8 +132,7 @@ public sealed partial class Zenkoku : Source
             }
 
             var a = LocationOf(item.Label);
-            var sold = item.Label.StartsWith("※成約済み", StringComparison.Ordinal);
-            var title = Js.Trim(Sold().Replace(item.Label, ""));
+            var title = Js.Trim(Prefix().Replace(item.Label, ""));
 
             properties.Add(new MapProperty
             {
@@ -120,7 +140,7 @@ public sealed partial class Zenkoku : Source
                 Source = Name,
                 Url = item.Url,
                 Title = title,
-                Status = sold ? "成約済み" : "募集中",
+                Status = status,
                 Type = BuildingWords().IsMatch(title) ? "土地・建物" : LandWords().IsMatch(title) ? "土地のみ" : "その他",
                 Prefecture = a.Prefecture,
                 City = a.City,
@@ -133,6 +153,7 @@ public sealed partial class Zenkoku : Source
             });
         }
 
+        if (closed > 0) c.Log.WriteLine($"全国０円不動産: 成約済み・掲載終了などで除外 {closed} 件");
         return new(properties, unmapped);
     }
 
@@ -145,8 +166,12 @@ public sealed partial class Zenkoku : Source
     [GeneratedRegex("【(.+?)】")]
     private static partial Regex Bracket();
 
-    [GeneratedRegex("^※成約済み")]
-    private static partial Regex Sold();
+    /// <summary>頭の「※成約済み」など (【 の手前まで)</summary>
+    [GeneratedRegex("^\\s*※([^【]*)")]
+    private static partial Regex Prefix();
+
+    [GeneratedRegex("成約|終了|中止")]
+    private static partial Regex Closed();
 
     [GeneratedRegex("建物|空き家|住宅|マンション")]
     private static partial Regex BuildingWords();
