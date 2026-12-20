@@ -1,6 +1,6 @@
 /*
  * 見た目は danything/sonae にそろえる (sonae の src/app.css と src/routes/+page.svelte を写したもの。
- * sonae は denpa の docs/design.md に従う)。土台は Blades の Pico (assets/blades.css。build-web.ts が
+ * sonae は denpa の docs/design.md に従う)。土台は Blades の Pico (blades.css。build.ts が
  * node_modules から写す)。Blades は `blades` の層 (@layer) に入るので、層の外のこの規則が詳細度に関係なく勝つ。
  *
  * - トークンの名前は sonae の `--so-*`。値も sonae と同じ
@@ -1288,6 +1288,16 @@ option {
 @media (min-width: 640px) {
   .tabbar .tab {
     font-size: var(--so-text-xs);
+  }
+}
+
+/*
+ * ページをまたぐ移り変わり (cross-document view transitions)。JS は使わない。今はページが 1 枚なので、
+ * 効くのはページを足したとき。知らないブラウザはふつうに移る
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
   }
 }
 

@@ -5,7 +5,7 @@ using Yuzuriha.Collect;
 if (args.Length > 0) return await Cli.Run(args, Environment.GetEnvironmentVariable, Console.Out);
 
 var port = int.TryParse(Environment.GetEnvironmentVariable("PORT"), out var p) ? p : 5173;
-var app = App.Build(port, Directory.GetCurrentDirectory());
+var app = await App.Build(port, Path.Combine(Directory.GetCurrentDirectory(), "data"));
 Console.WriteLine($"http://localhost:{port}/");
-app.Run();
+await app.RunAsync();
 return 0;
