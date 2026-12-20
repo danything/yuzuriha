@@ -13,3 +13,6 @@ renovate.json
 compose.yml
 compose.override.yml
 compose.override.yml.example
+**/bin
+**/obj
+.out

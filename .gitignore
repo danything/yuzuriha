@@ -5,3 +5,8 @@ assets/main.js
 assets/maplibre-gl*
 compose.override.yml
 assets/blades.css
+
+# .NET
+bin/
+obj/
+.out/
