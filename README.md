@@ -82,7 +82,7 @@ docker run --rm -v "$PWD/data:/usr/src/app/data" yuzuriha json         # 生デ�
 | `IE_MAX_PRICE`     | 家いちばで地図に載せる価格の上限。既定 `0`（円）                                                 |
 | `FETCH_DELAY_MS`   | 取得の間隔。既定 `700`（ミリ秒）                                                                 |
 | `GEOCODE_DELAY_MS` | 住所検索の間隔。既定 `500`（ミリ秒）                                                             |
-| `HTTPS_PROXY`      | 海外 IP から負動産の掲示板・NISUMEL を取得する際に迂回させる (HttpClient の既定が読む)。下記参照 |
+| `HTTPS_PROXY`      | 海外 IP から負動産の掲示板・NISUMEL を取得する際に迂回させる。下記参照 |
 | `PORT`             | 配信するポート。既定 `5173`                                                                      |
 
 自宅クラスタでは [`deploy/`](deploy/) のマニフェストに直接書く。
@@ -237,7 +237,7 @@ sonae の形（写真に道路と地名を重ねる）にそろえるため、�
 
 自宅クラスタは日本のIPから動くので、本番の定期ビルドはこの 403 を踏まない。
 海外から `yuzuriha fetch` などを直接叩く場合だけ、`HTTPS_PROXY` に
-`https://ユーザー:パスワード@ホスト名` を設定すると迂回できる (HttpClient の既定がこの変数を読む。.NET 版ではまだ試していない)。
+`https://ユーザー:パスワード@ホスト名` を設定すると迂回できる (プロキシとの間も TLS、資格情報は Basic。記号は % で逃がす。`Fetcher.CreateHandler` が読み、`ProxyTests` で確かめている)。
 
 （かつては GitHub Actions の定期ビルドが海外IPの Runner から動いていたため、
 負動産の掲示板と NISUMEL の取得ステップだけこのプロキシを経由させていた。
