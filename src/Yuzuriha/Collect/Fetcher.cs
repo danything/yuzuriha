@@ -29,14 +29,16 @@ public sealed class Fetcher(HttpClient http, TimeSpan delay)
 
     /// <summary>
     /// <paramref name="proxy"/> (HTTPS_PROXY の値。README の「国内プロキシ」) を通す。<c>https://ユーザー:パスワード@ホスト:ポート</c> の形で、
-    /// プロキシとの間も TLS、資格情報は URL の中の % を戻して Basic で送る。空なら .NET の既定 (環境変数) のまま
+    /// プロキシとの間も TLS、資格情報は URL の中の % を戻して Basic で送る。空なら .NET の既定 (環境変数) のまま。
+    /// 置いたときは取得も住所検索もすべてプロキシを通る (NO_PROXY は見ない)
     /// </summary>
     public static SocketsHttpHandler CreateHandler(string? proxy)
     {
         var handler = new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.All };
         if (string.IsNullOrWhiteSpace(proxy)) return handler;
 
-        var uri = new Uri(proxy.Trim());
+        if (!Uri.TryCreate(proxy.Trim(), UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https") || uri.Host.Length == 0)
+            throw new ArgumentException("HTTPS_PROXY は http(s)://ユーザー:パスワード@ホスト:ポート の形で書く (今の値は読めない)", nameof(proxy));
         var user = uri.UserInfo.Split(':', 2);
         handler.Proxy = new WebProxy(new UriBuilder(uri.Scheme, uri.Host, uri.Port).Uri)
         {

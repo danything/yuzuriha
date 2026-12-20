@@ -69,18 +69,22 @@ public sealed partial class Ieichiba : Source
 
     /// <summary>
     /// 詳細ページの Nuxt の埋め込みデータから座標と掲載日を取る。今の形 (Nuxt 3) は <c>script#__NUXT_DATA__</c> の JSON、
-    /// 古い形 (Nuxt 2) は <c>window.__NUXT__</c> のスクリプトの中の字
+    /// 古い形 (Nuxt 2) は <c>window.__NUXT__</c> のスクリプトの中の字。<paramref name="id"/> を渡せば、その id の物件だけを読む
     /// </summary>
-    public static IeichibaDetail ParseDetail(string html) => FromNuxtData(html) ?? FromNuxtScript(html);
+    public static IeichibaDetail ParseDetail(string html, string? id = null) => FromNuxtData(html, id) ?? FromNuxtScript(html);
 
     /// <summary>
     /// Nuxt 3 の埋め込みデータは値を 1 本の配列に並べ、オブジェクトの値は配列の位置を指す (devalue の形)。
-    /// latitude と longitude を持つ最初のオブジェクトが物件 (2026-12 の時点で 1 つだけ)。掲載日の項目は今の形には無い
+    /// latitude と longitude を持つオブジェクト (id が合うもの) が物件 (2026-12 の時点で 1 つだけ)。掲載日の項目は今の形には無い。
+    /// 読めない JSON なら古い形を試す
     /// </summary>
-    static IeichibaDetail? FromNuxtData(string html)
+    static IeichibaDetail? FromNuxtData(string html, string? id)
     {
         if (Html.Parse(html).GetElementById("__NUXT_DATA__")?.TextContent is not { Length: > 0 } text) return null;
-        using var doc = JsonDocument.Parse(text);
+        JsonDocument doc;
+        try { doc = JsonDocument.Parse(text); }
+        catch (JsonException) { return null; }
+        using var owned = doc;
         var values = doc.RootElement;
         if (values.ValueKind != JsonValueKind.Array) return null;
         var count = values.GetArrayLength();
@@ -91,6 +95,7 @@ public sealed partial class Ieichiba : Source
             JsonElement? Value(string name) =>
                 e.TryGetProperty(name, out var at) && at.ValueKind == JsonValueKind.Number && at.TryGetInt32(out var i) && i >= 0 && i < count
                     ? values[i] : null;
+            if (id is not null && Value("id")?.ValueKind == JsonValueKind.String && Value("id")!.Value.GetString() != id) continue;
             double? Coord(string name)
             {
                 var v = Value(name) switch
@@ -143,7 +148,7 @@ public sealed partial class Ieichiba : Source
         {
             await c.Fetcher.Sleep();
             var path = card.Url.StartsWith(Base, StringComparison.Ordinal) ? card.Url[Base.Length..] : card.Url;
-            var detail = ParseDetail(await c.Fetcher.GetText($"{Base}{path}", $"家いちば {path}"));
+            var detail = ParseDetail(await c.Fetcher.GetText($"{Base}{path}", $"家いちば {path}"), card.Id);
             if (detail.Ended)
             {
                 ended++;

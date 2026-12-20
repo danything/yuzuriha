@@ -49,6 +49,12 @@ public sealed class ProxyTests
     [TestMethod]
     public void 空なら既定のまま() => Assert.IsNull(Fetcher.CreateHandler("").Proxy);
 
+    [TestMethod]
+    [DataRow("proxy.example:8443")]
+    [DataRow("socks5://proxy.example:1080")]
+    public void 読めない値は環境変数の誤りと分かるように落とす(string value) =>
+        Assert.Contains("HTTPS_PROXY", Assert.ThrowsExactly<ArgumentException>(() => Fetcher.CreateHandler(value)).Message);
+
     /// <summary>TLS で受け、Basic 認証つきの CONNECT だけを通す。トンネルの先は自分で TLS を受けて道を返す</summary>
     sealed class TlsConnectProxy : IAsyncDisposable
     {
@@ -112,6 +118,7 @@ public sealed class ProxyTests
             }
             catch (IOException) { }
             catch (AuthenticationException) { }
+            catch (ObjectDisposedException) { }
         }
 
         static async Task<string[]> ReadHead(Stream stream)

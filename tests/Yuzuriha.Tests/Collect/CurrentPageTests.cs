@@ -40,7 +40,17 @@ public sealed class CurrentPageTests
     [TestMethod]
     public void 家いちばは今の形のNuxtデータから座標を読む() =>
         Assert.AreEqual(new IeichibaDetail(34.03239, 132.967981, null, false),
-            Ieichiba.ParseDetail(File.ReadAllText(Path.Combine(Current, "ie-detail.html"))));
+            Ieichiba.ParseDetail(File.ReadAllText(Path.Combine(Current, "ie-detail.html")), "P202601102"));
+
+    [TestMethod]
+    public void 家いちばはidの違う物件の座標を読まない() =>
+        Assert.AreEqual(new IeichibaDetail(null, null, null, false),
+            Ieichiba.ParseDetail(File.ReadAllText(Path.Combine(Current, "ie-detail.html")), "P000000000"));
+
+    [TestMethod]
+    public void 家いちばの埋め込みデータが壊れていれば古い形を試す() =>
+        Assert.AreEqual(new IeichibaDetail(33.5, 132.5, "2025-03-04", false), Ieichiba.ParseDetail(
+            """<script id="__NUXT_DATA__">[{</script><script>window.__NUXT__={data:[{property:{latitude:"33.5",longitude:"132.5",post_date:"2025-03-04 10:11:12"}}]}</script>"""));
 
     [TestMethod]
     public void 家いちばの掲載終了は印を立てる()
