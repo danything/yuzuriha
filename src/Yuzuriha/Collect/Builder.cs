@@ -49,7 +49,7 @@ public sealed class Builder(Context context, Geocoder geocoder)
     /// <summary>掲載側は「東京都」「鹿児島県」の形。北海道だけは接尾辞を落とせない</summary>
     public static string RegionOfPrefecture(string prefecture) =>
         RegionOf.GetValueOrDefault(prefecture)
-        ?? (prefecture.Length > 0 && prefecture[^1] is '都' or '府' or '県' ? RegionOf.GetValueOrDefault(prefecture[..^1]) : null)
+        ?? (prefecture.Length > 0 && prefecture[^1] is ('都' or '府' or '県') ? RegionOf.GetValueOrDefault(prefecture[..^1]) : null)
         ?? "";
 
     /// <summary>取得元ごとの生データを 1 つの map.json にまとめる</summary>
@@ -151,7 +151,8 @@ public sealed class Builder(Context context, Geocoder geocoder)
             {
                 await source.Fetch(context);
             }
-            catch (Exception e) when (e is HttpRequestException or System.Text.Json.JsonException or TaskCanceledException or FormatException or InvalidOperationException or IOException)
+            // Bun 版と同じく、どんな失敗でもその取得元だけを諦める
+            catch (Exception e)
             {
                 context.Log.WriteLine($"{source.Label}: {e.Message}");
             }

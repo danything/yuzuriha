@@ -77,25 +77,31 @@ public sealed class Geocoder(Fetcher fetcher, string dataDir, TimeSpan delay, Te
 
         log.WriteLine($"住所検索: {todo.Count} 件を問い合わせます");
         var found = 0;
-        for (var i = 0; i < todo.Count; i++)
+        // 途中で止まっても (CronJob の打ち切りなど)、そこまでに引いた分は残す
+        try
         {
-            var query = todo[i];
-            try
+            for (var i = 0; i < todo.Count; i++)
             {
-                var hit = await Search(query);
-                cache[query] = hit;
-                if (hit is not null) found++;
+                var query = todo[i];
+                try
+                {
+                    var hit = await Search(query);
+                    cache[query] = hit;
+                    if (hit is not null) found++;
+                }
+                catch (Exception e) when (e is HttpRequestException or JsonException or TaskCanceledException or InvalidOperationException)
+                {
+                    // 失敗は覚えさせない。次回また引けばいい
+                    log.WriteLine($"  {query}: {e.Message}");
+                }
+                if ((i + 1) % 20 == 0) log.WriteLine($"  {i + 1}/{todo.Count}");
+                await Fetcher.Sleep(delay);
             }
-            catch (Exception e) when (e is HttpRequestException or JsonException or TaskCanceledException or InvalidOperationException)
-            {
-                // 失敗は覚えさせない。次回また引けばいい
-                log.WriteLine($"  {query}: {e.Message}");
-            }
-            if ((i + 1) % 20 == 0) log.WriteLine($"  {i + 1}/{todo.Count}");
-            await Fetcher.Sleep(delay);
         }
-
-        SaveCache(cache);
+        finally
+        {
+            SaveCache(cache);
+        }
         log.WriteLine($"data/{CacheName} 保存完了 (今回 {found}/{todo.Count} 件ヒット)");
         return cache;
     }

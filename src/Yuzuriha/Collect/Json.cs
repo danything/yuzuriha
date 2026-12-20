@@ -34,9 +34,16 @@ public static class Json
     {
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
         var temp = $"{path}.{Environment.ProcessId}.tmp";
-        using (var stream = File.Create(temp))
-        using (var writer = new Utf8JsonWriter(stream, options)) write(writer);
-        File.Move(temp, path, overwrite: true);
+        try
+        {
+            using (var stream = File.Create(temp))
+            using (var writer = new Utf8JsonWriter(stream, options)) write(writer);
+            File.Move(temp, path, overwrite: true);
+        }
+        finally
+        {
+            File.Delete(temp);
+        }
     }
 
     /// <summary>要素を道 (<c>"title", "rendered"</c>) でたどる。無い・null なら null</summary>
