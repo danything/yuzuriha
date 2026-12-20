@@ -33,7 +33,8 @@ const GSI = "https://msearch.gsi.go.jp/address-search/AddressSearch?q=";
 function geocode(query: string): unknown[] {
   let h = 0;
   for (const c of query) h = (h * 31 + (c.codePointAt(0) ?? 0)) % 1_000_003;
-  if (query.includes("見つからない") || (query.includes("郡") && h % 2 === 0)) return [];
+  if (query.includes("見つからない") || (query.includes("郡") && h % 2 === 0))
+    return [];
   return [
     {
       geometry: { coordinates: [130 + (h % 977) / 100, 31 + (h % 1000) / 100] },
@@ -42,7 +43,10 @@ function geocode(query: string): unknown[] {
   ];
 }
 
-globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+globalThis.fetch = (async (
+  input: string | URL | Request,
+  init?: RequestInit,
+) => {
   const url = String(input);
   const method = init?.method ?? "GET";
   if (url.startsWith(GSI)) {

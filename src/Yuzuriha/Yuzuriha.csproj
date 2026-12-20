@@ -15,10 +15,13 @@
     <HttpActivityPropagationSupport>false</HttpActivityPropagationSupport>
   </PropertyGroup>
   <ItemGroup>
+<<<<<<< HEAD
     <!-- 取得元の HTML を読む (1.11.0 から trim と Native AOT に対応。AngleSharp#1398) -->
     <PackageReference Include="AngleSharp" Version="1.11.2" />
   </ItemGroup>
   <ItemGroup>
+=======
+>>>>>>> origin/main
     <InternalsVisibleTo Include="Yuzuriha.Tests" />
   </ItemGroup>
 </Project>

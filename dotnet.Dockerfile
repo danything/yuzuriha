@@ -29,10 +29,11 @@ RUN dotnet restore src/Yuzuriha/Yuzuriha.csproj -r linux-x64
 COPY src/Yuzuriha/ src/Yuzuriha/
 RUN dotnet publish src/Yuzuriha/Yuzuriha.csproj -c Release --no-restore -r linux-x64 -p:CopyOutputSymbolsToPublishDirectory=false -o /out/app
 
-# e2e: Bun 版と同じ試験 (外から HTTP で叩くだけ) を AOT の実行ファイルに流す
+# e2e: Bun 版と同じ試験 (配信は外から HTTP で叩くだけ、収集は引数を付けて動かすだけ) を AOT の実行ファイルに流す
 FROM oven/bun:1.5.0-slim AS e2e
 WORKDIR /usr/src/app
 COPY e2e/ e2e/
+COPY tests/Yuzuriha.Tests/Fixtures/golden/ tests/Yuzuriha.Tests/Fixtures/golden/
 COPY --from=web /usr/src/app/index.html site/
 COPY --from=web /usr/src/app/assets/ site/assets/
 COPY --from=build /out/app/Yuzuriha .e2e-bin/
