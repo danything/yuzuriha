@@ -25,7 +25,6 @@ spec:
       # Each source waits between requests, so this is generous; it only stops
       # a run that has hung.
       activeDeadlineSeconds: 3600
-      ttlSecondsAfterFinished: 604800
       template:
         metadata:
           labels:

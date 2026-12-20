@@ -3,7 +3,7 @@
  *
  * maplibre-gl はバンドルに含めず external にしてある。描画の本体は Web Worker と
  * 共通コードを分け合っているので、まとめても worker 用の chunk は別に要る。
- * dist の .mjs をそのまま assets/ に置き、index.html の importmap で解決させている。
+ * dist の .mjs をそのまま assets/ に置き、ページ (Slices/Index.cshtml) の importmap で解決させている。
  */
 
 import type { Feature, Point } from "geojson";
@@ -149,7 +149,7 @@ const map = new MapLibreMap({
   style: buildStyle(new URL("./assets/gsi/sprite", location.href).href),
   center: [138.5, 37.2],
   zoom: 4.5,
-  // MapLibre の (i) は押すまで出典が見えないので出さず、隅の出典 (index.html の map-credit) をいつも出す。
+  // MapLibre の (i) は押すまで出典が見えないので出さず、隅の出典 (ページ (Slices/Index.cshtml) の map-credit) をいつも出す。
   // 国土地理院の出典の記載の決まり (表示されている間は常に見えるように明示) に沿う
   attributionControl: false,
   // 傾き・回転は物件を見るのに要らないので切る
@@ -713,7 +713,7 @@ function render() {
   renderChipCounts();
 }
 
-/** スマホの形の印 (`<html data-phone>`)。条件は index.html の頭のスクリプトと同じ */
+/** スマホの形の印 (`<html data-phone>`)。条件は ページ (Slices/Index.cshtml) の頭のスクリプトと同じ */
 const PHONE = window.matchMedia("(max-width: 999.98px)");
 
 /**

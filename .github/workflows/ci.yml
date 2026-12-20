@@ -1,6 +1,7 @@
-# .NET 版 (移行の途中)。単体テストと整形 (test)、AOT で組んだ実行ファイルへの e2e (e2e)。
-# 版は Dockerfile にだけ書く。Bun 版を消したら check.yml とまとめる
-name: .NET
+# PR と main への push で確かめる。版は Dockerfile にだけ書く
+#   test: 画面の TS と CSS の lint・整形・型・試験、C# の整形と単体テスト
+#   e2e:  AOT で組んだ実行ファイルを外から叩く試験 (tests/e2e/)
+name: CI
 
 on:
   pull_request:

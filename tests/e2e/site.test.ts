@@ -8,8 +8,6 @@ import { type Server, start, writeMap } from "./server.ts";
 
 const IMMUTABLE = "public, max-age=31536000, immutable";
 const REVALIDATE = "public, max-age=0, must-revalidate";
-/** /healthz は .NET 版から (Bun 版には無い) */
-const legacy = process.env.YUZURIHA_LEGACY === "1";
 
 let server: Server;
 const get = (path: string, headers: Record<string, string> = {}) =>
@@ -210,7 +208,7 @@ describe("配らないもの", () => {
     expect(await res.text()).toBe("");
   });
 
-  test.skipIf(legacy)("/healthz は ok", async () => {
+  test("/healthz は ok", async () => {
     const res = await get("/healthz");
     expect(res.status).toBe(200);
     expect(await res.text()).toBe("ok");
