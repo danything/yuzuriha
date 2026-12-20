@@ -20,7 +20,7 @@ import {
 } from "maplibre-gl";
 import { Protocol } from "pmtiles";
 
-import type { MapProperty } from "../types.ts";
+import type { MapProperty } from "./types.ts";
 import {
   autoLocate,
   type GeoPermission,

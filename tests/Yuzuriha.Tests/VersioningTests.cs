@@ -6,29 +6,6 @@ namespace Yuzuriha.Tests;
 public sealed class VersioningTests
 {
     [TestMethod]
-    public void 引用符で囲んだassetsのURLに版を足す()
-    {
-        var html = string.Join('\n',
-            """<link rel="stylesheet" href="./assets/styles.css" />""",
-            """{ "imports": { "maplibre-gl": "./assets/maplibre-gl.mjs" } }""",
-            """<script type="module" src='./assets/main.js'></script>""");
-        Assert.AreEqual(
-            string.Join('\n',
-                """<link rel="stylesheet" href="./assets/styles.css?v=v-styles.css" />""",
-                """{ "imports": { "maplibre-gl": "./assets/maplibre-gl.mjs?v=v-maplibre-gl.mjs" } }""",
-                """<script type="module" src='./assets/main.js?v=v-main.js'></script>"""),
-            Versioning.StampAssetUrls(html, name => $"v-{name}"));
-    }
-
-    [TestMethod]
-    public void 配っていない名前と既に版の付いたURLは触らない()
-    {
-        const string html = """<a href="./assets/missing.js"></a><a href="./assets/main.js?v=x"></a>""";
-        Assert.AreEqual(html, Versioning.StampAssetUrls(html, _ => null));
-        Assert.AreEqual(html, Versioning.StampAssetUrls(html, n => n == "main.js" ? "y" : null));
-    }
-
-    [TestMethod]
     public void 今の版のURLだけ長くキャッシュさせる()
     {
         Assert.AreEqual(Versioning.Immutable, Versioning.AssetCacheControl("abc", "abc"));

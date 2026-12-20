@@ -17,7 +17,19 @@
   <ItemGroup>
     <!-- 取得元の HTML を読む (1.11.0 から trim と Native AOT に対応。AngleSharp#1398) -->
     <PackageReference Include="AngleSharp" Version="1.11.2" />
+    <PackageReference Include="RazorSlices" Version="0.12.2" />
   </ItemGroup>
+  <!-- 画面のファイルは実行ファイルに埋め込む (Assets.cs)。ばらで publish しない -->
+  <ItemGroup>
+    <Content Remove="wwwroot/**" />
+    <EmbeddedResource Include="wwwroot/**" LogicalName="wwwroot/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Content Remove="client/**" />
+    <None Remove="client/**" />
+  </ItemGroup>
+  <!-- main.js・styles.css・blades.css・maplibre-gl.* は client/ から bun で作る (Bun は組むときだけ)。無いまま組むと画面が壊れるので止める -->
+  <Target Name="RequireClientBundle" BeforeTargets="BeforeBuild" Condition="!Exists('wwwroot/main.js') Or !Exists('wwwroot/styles.css') Or !Exists('wwwroot/maplibre-gl.mjs')">
+    <Error Text="wwwroot の main.js・styles.css・maplibre-gl.mjs がありません。src/Yuzuriha/client で bun run bundle を実行してください" />
+  </Target>
   <ItemGroup>
     <InternalsVisibleTo Include="Yuzuriha.Tests" />
   </ItemGroup>

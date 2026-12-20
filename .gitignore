@@ -1,12 +1,15 @@
 node_modules
 data/
 site/
-assets/main.js
-assets/maplibre-gl*
+assets/
 compose.override.yml
-assets/blades.css
 
 # .NET
 bin/
 obj/
 .out/
+# 画面の JS と CSS は src/Yuzuriha/client から bun で作る
+/src/Yuzuriha/wwwroot/main.js
+/src/Yuzuriha/wwwroot/styles.css
+/src/Yuzuriha/wwwroot/blades.css
+/src/Yuzuriha/wwwroot/maplibre-gl*

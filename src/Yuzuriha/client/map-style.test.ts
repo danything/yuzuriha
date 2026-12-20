@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import anno from "../assets/gsi/anno.json";
+import anno from "../wwwroot/gsi/anno.json";
 import {
   ANNO_BEFORE,
   BLUE_MARBLE_TILES,
