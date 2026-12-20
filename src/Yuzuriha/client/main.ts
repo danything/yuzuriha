@@ -1,5 +1,5 @@
 /*
- * 0円物件を衛星写真の地図に載せる。データは build.ts が書き出す map.json。
+ * 0円物件を衛星写真の地図に載せる。データはサーバーの収集 (Collect/Builder.cs) が書き出す map.json。
  *
  * maplibre-gl はバンドルに含めず external にしてある。描画の本体は Web Worker と
  * 共通コードを分け合っているので、まとめても worker 用の chunk は別に要る。
@@ -38,12 +38,12 @@ import {
 } from "./map-style.ts";
 import { setupPlaceSearch } from "./place-search.ts";
 
-/** build.ts が書き出す map.json の形 */
+/** 収集 (Collect/Builder.cs) が書き出す map.json の形 */
 type MapData = {
   generatedAt: string;
   total: number;
   unmapped: number;
-  /** 北から南の並び。build.ts が並べたものをそのまま使う */
+  /** 北から南の並び。Collect/Builder.cs が並べたものをそのまま使う */
   regions: string[];
   sources: { name: string; label: string; url: string; count: number }[];
   properties: MapProperty[];
