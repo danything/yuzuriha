@@ -5,7 +5,6 @@ data
 site
 deploy
 README.md
-LICENSE
 bunfig.toml
 tsconfig.json
 renovate.json
