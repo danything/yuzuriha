@@ -55,6 +55,14 @@ public sealed class ProxyTests
     public void 読めない値は環境変数の誤りと分かるように落とす(string value) =>
         Assert.Contains("HTTPS_PROXY", Assert.ThrowsExactly<ArgumentException>(() => Fetcher.CreateHandler(value)).Message);
 
+    [TestMethod]
+    public async Task 読めない値ならサブコマンドは終了コード2で止まる()
+    {
+        var log = new StringWriter();
+        Assert.AreEqual(2, await Cli.Run(["json"], name => name == "HTTPS_PROXY" ? "proxy.example:8443" : null, log, dataDir: Path.GetTempPath()));
+        Assert.Contains("HTTPS_PROXY", log.ToString());
+    }
+
     /// <summary>TLS で受け、Basic 認証つきの CONNECT だけを通す。トンネルの先は自分で TLS を受けて道を返す</summary>
     sealed class TlsConnectProxy : IAsyncDisposable
     {

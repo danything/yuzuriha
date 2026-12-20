@@ -95,7 +95,7 @@ public sealed partial class Ieichiba : Source
             JsonElement? Value(string name) =>
                 e.TryGetProperty(name, out var at) && at.ValueKind == JsonValueKind.Number && at.TryGetInt32(out var i) && i >= 0 && i < count
                     ? values[i] : null;
-            if (id is not null && Value("id")?.ValueKind == JsonValueKind.String && Value("id")!.Value.GetString() != id) continue;
+            if (id is not null && (Value("id") is not { ValueKind: JsonValueKind.String } got || got.GetString() != id)) continue;
             double? Coord(string name)
             {
                 var v = Value(name) switch

@@ -59,5 +59,7 @@ public sealed class CurrentPageTests
             <script type="application/json" id="__NUXT_DATA__">[{"property":1},{"latitude":2,"longitude":3,"post_date":4,"is_publication_end":5},"35.5",136.25,"2026-12-01 09:00:00",true]</script>
             """;
         Assert.AreEqual(new IeichibaDetail(35.5, 136.25, "2026-12-01", true), Ieichiba.ParseDetail(html));
+        // id を渡したときは id の無いオブジェクトを物件と見なさない (古い形も無いので何も読めない)
+        Assert.AreEqual(new IeichibaDetail(null, null, null, false), Ieichiba.ParseDetail(html, "P202601102"));
     }
 }
