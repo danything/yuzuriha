@@ -166,8 +166,8 @@ public sealed partial class Zenkoku : Source
     [GeneratedRegex("【(.+?)】")]
     private static partial Regex Bracket();
 
-    /// <summary>頭の「※成約済み」など (【 の手前まで)</summary>
-    [GeneratedRegex("^\\s*※([^【]*)(?=【)")]
+    /// <summary>頭の「※成約済み」など (【 の手前まで。印は短いので 10 字まで。長い本文を印と見なさない)</summary>
+    [GeneratedRegex("^\\s*※([^【]{0,10})(?=【)")]
     private static partial Regex Prefix();
 
     [GeneratedRegex("成約|終了|中止")]

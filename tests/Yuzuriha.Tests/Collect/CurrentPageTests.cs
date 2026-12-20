@@ -35,6 +35,7 @@ public sealed class CurrentPageTests
     [DataRow("※再募集【福島県】土地", "注目", "募集中")]
     [DataRow("【福島県天栄村】土地", "NEW", "募集中")]
     [DataRow("※見学は受付終了の後も相談可 土地", null, "募集中")]
+    [DataRow("※見学の受付は終了しましたが相談は可能です【愛知県】土地", null, "募集中")]
     public void 頭の印と札のどちらかで決める(string label, string? mark, string? status) =>
         Assert.AreEqual(status, Zenkoku.StatusOf(new ZenkokuItem("1-1", "", label, "2026-12-01", 24, mark)));
 
@@ -49,9 +50,14 @@ public sealed class CurrentPageTests
             Ieichiba.ParseDetail(File.ReadAllText(Path.Combine(Current, "ie-detail.html")), "P000000000"));
 
     [TestMethod]
-    public void 家いちばの埋め込みデータが壊れていれば古い形を試す() =>
+    public void 家いちばの埋め込みデータが壊れていれば古い形を試しログに書く()
+    {
+        var log = new StringWriter();
         Assert.AreEqual(new IeichibaDetail(33.5, 132.5, "2025-03-04", false), Ieichiba.ParseDetail(
-            """<script id="__NUXT_DATA__">[{</script><script>window.__NUXT__={data:[{property:{latitude:"33.5",longitude:"132.5",post_date:"2025-03-04 10:11:12"}}]}</script>"""));
+            """<script id="__NUXT_DATA__">[{</script><script>window.__NUXT__={data:[{property:{latitude:"33.5",longitude:"132.5",post_date:"2025-03-04 10:11:12"}}]}</script>""",
+            "P1", log));
+        Assert.Contains("家いちば: P1 を __NUXT_DATA__ から読めず", log.ToString());
+    }
 
     [TestMethod]
     public void 家いちばの掲載終了は印を立てる()
