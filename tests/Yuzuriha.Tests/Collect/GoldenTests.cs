@@ -5,7 +5,8 @@ namespace Yuzuriha.Tests.Collect;
 
 /// <summary>
 /// 収集を通しで動かし、Bun 版が同じ fixture から作ったもの (Fixtures/golden。tools/golden.ts) と比べる。
-/// 生データ・住所検索のキャッシュ・map.json のどれも、JSON として同じになる (map.json の generatedAt を除く)
+/// 生データ・住所検索のキャッシュ・map.json のどれも、JSON として同じになる (map.json の generatedAt を除く)。
+/// 全国０円不動産の札と成約済みの除外 (2026-12) で zenkokuzeroen.json・geocode-cache.json・map.json は .NET 版で作り直した
 /// </summary>
 [TestClass]
 public sealed class GoldenTests
@@ -36,7 +37,7 @@ public sealed class GoldenTests
                 var actual = JsonDocument.Parse(File.ReadAllText(Path.Combine(data, name!))).RootElement;
                 AssertSame(Drop(expected, name!), Drop(actual, name!), name!);
             }
-            Assert.Contains("map.json 出力完了 (19 件 / うち住所から推定 17 件 / 座標なし 1 件 / 価格で除外 1 件)", log.ToString());
+            Assert.Contains("map.json 出力完了 (16 件 / うち住所から推定 14 件 / 座標なし 1 件 / 価格で除外 1 件)", log.ToString());
         }
         finally { dir.Delete(true); }
     }

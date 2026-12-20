@@ -10,7 +10,14 @@ public static class Cli
 
     public static async Task<int> Run(string[] args, Func<string, string?> env, TextWriter log, HttpMessageHandler? handler = null, string? dataDir = null)
     {
-        using var http = Fetcher.CreateClient(handler);
+        SocketsHttpHandler? own;
+        try { own = handler is null ? Fetcher.CreateHandler(env("HTTPS_PROXY") is { Length: > 0 } proxy ? proxy : env("https_proxy")) : null; }
+        catch (ArgumentException e)
+        {
+            log.WriteLine(e.Message);
+            return 2;
+        }
+        using var http = Fetcher.CreateClient(handler ?? own);
         var fetcher = new Fetcher(http, Delay(env("FETCH_DELAY_MS"), 700));
         var dir = dataDir ?? Path.Combine(Directory.GetCurrentDirectory(), "data");
         var context = new Context(fetcher, dir, Limits.FromEnvironment(env), log);

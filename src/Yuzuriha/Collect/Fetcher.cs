@@ -20,12 +20,34 @@ public sealed class Fetcher(HttpClient http, TimeSpan delay)
 
     public static Task Sleep(TimeSpan time) => time > TimeSpan.Zero ? Task.Delay(time) : Task.CompletedTask;
 
-    /// <summary>外の HTTP。圧縮は勝手に戻す。HTTPS_PROXY は .NET が環境変数から読む (README の「国内プロキシ」)</summary>
+    /// <summary>外の HTTP。圧縮は勝手に戻す</summary>
     public static HttpClient CreateClient(HttpMessageHandler? handler = null) =>
-        new(handler ?? new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.All })
+        new(handler ?? CreateHandler(null))
         {
             Timeout = TimeSpan.FromMinutes(2),
         };
+
+    /// <summary>
+    /// <paramref name="proxy"/> (HTTPS_PROXY の値。README の「国内プロキシ」) を通す。<c>https://ユーザー:パスワード@ホスト:ポート</c> の形で、
+    /// プロキシとの間も TLS、資格情報は URL の中の % を戻して Basic で送る。空なら .NET の既定 (環境変数) のまま。
+    /// 置いたときは取得も住所検索もすべてプロキシを通る (NO_PROXY は見ない)
+    /// </summary>
+    public static SocketsHttpHandler CreateHandler(string? proxy)
+    {
+        var handler = new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.All };
+        if (string.IsNullOrWhiteSpace(proxy)) return handler;
+
+        if (!Uri.TryCreate(proxy.Trim(), UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https") || uri.Host.Length == 0)
+            throw new ArgumentException("HTTPS_PROXY は http(s)://ユーザー:パスワード@ホスト:ポート の形で書く (今の値は読めない)", nameof(proxy));
+        var user = uri.UserInfo.Split(':', 2);
+        handler.Proxy = new WebProxy(new UriBuilder(uri.Scheme, uri.Host, uri.Port).Uri)
+        {
+            Credentials = user[0].Length > 0
+                ? new NetworkCredential(Uri.UnescapeDataString(user[0]), user.Length > 1 ? Uri.UnescapeDataString(user[1]) : "")
+                : null,
+        };
+        return handler;
+    }
 
     public async Task<HttpResponseMessage> Send(HttpMethod method, string url, string? accept = null, string? jsonBody = null)
     {
