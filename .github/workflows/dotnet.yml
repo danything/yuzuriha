@@ -1,5 +1,5 @@
 # .NET 版 (移行の途中)。単体テストと整形 (test)、AOT で組んだ実行ファイルへの e2e (e2e)。
-# 版は dotnet.Dockerfile にだけ書く。移し終えたら check.yml とまとめる
+# 版は Dockerfile にだけ書く。Bun 版を消したら check.yml とまとめる
 name: .NET
 
 on:
@@ -14,10 +14,10 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
-      - run: docker build -f dotnet.Dockerfile --target test .
+      - run: docker build --target test .
 
   e2e:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7
-      - run: docker build -f dotnet.Dockerfile --target e2e .
+      - run: docker build --target e2e .

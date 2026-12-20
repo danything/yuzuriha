@@ -1,0 +1,70 @@
+# Rebuild map.json every morning at 9: fetch the five sources, geocode what is
+# new, write map.json. Same image as the Deployment, with `build` as the
+# argument. It writes to the same volume; the server notices map.json has
+# changed and serves the new one. A run takes a few minutes.
+#
+# On a fresh volume (VolSync restores it from the backup, so normally not) run
+# it once by hand: kubectl -n yuzuriha create job --from=cronjob/yuzuriha-build first-build
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: yuzuriha-build
+  namespace: yuzuriha
+spec:
+  schedule: "0 9 * * *"
+  timeZone: Asia/Tokyo
+  # Never two builds over the same files.
+  concurrencyPolicy: Forbid
+  # If the cluster was down at 9, still run when it comes back that day.
+  startingDeadlineSeconds: 43200
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      # Each source waits between requests, so this is generous; it only stops
+      # a run that has hung.
+      activeDeadlineSeconds: 3600
+      ttlSecondsAfterFinished: 604800
+      template:
+        metadata:
+          labels:
+            app: yuzuriha-build
+        spec:
+          restartPolicy: Never
+          enableServiceLinks: false
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            fsGroup: 65532
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: build
+              # Bumped together with deployment.yaml by docker-publish.yml.
+              image: ghcr.io/danything/yuzuriha:5d722f1a28b3d26ff17b8f89873c851982eeb3c8
+              imagePullPolicy: Always
+              args: ["build"]
+              volumeMounts:
+                # Raw responses, the geocode cache and map.json.
+                - name: data
+                  mountPath: /usr/src/app/data
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  # A build holds every source's raw JSON in memory at once.
+                  memory: 512Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: yuzuriha-data

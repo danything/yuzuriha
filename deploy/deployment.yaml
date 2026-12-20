@@ -1,8 +1,7 @@
-# One process does everything: it serves the site and rebuilds map.json on its
-# own schedule (Bun.cron inside server.ts). There is no separate CronJob and no
-# web server in front of it -- an earlier draft had Caddy plus a CronJob that
-# cloned the repo and ran the build, which meant two images, a shared volume and
-# a document root to keep in sync for a site that is one HTML file.
+# One image, two jobs: this Deployment serves the site (the executable with no
+# arguments), and cronjob.yaml runs the same image with `build` every morning to
+# rebuild map.json on the same volume. The server re-reads map.json when it
+# changes, so the two never have to talk to each other.
 #
 # Running the build here rather than in GitHub Actions is the point: 負動産の掲示板
 # and NISUMEL are WordPress sites on Japanese hosting that answer wp-json with
@@ -29,32 +28,30 @@ spec:
       labels:
         app: yuzuriha
     spec:
-      # The volume is created by whichever uid the image runs as; naming the
-      # group here has the kubelet line it up on mount so the data directory
-      # stays writable if that uid ever moves. OnRootMismatch skips the walk
-      # when the top-level directory already matches.
+      # The files on the volume were written by the Bun image as 1000:1000.
+      # fsGroup has the kubelet hand them to group 65532 (and make them group
+      # writable) on mount, so the .NET image can keep using them. OnRootMismatch
+      # skips the walk once the top-level directory matches.
       securityContext:
-        fsGroup: 1000
+        runAsNonRoot: true
+        # The image's USER.
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
         fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: yuzuriha
-          # Built, pushed, and this tag bumped by
+          # Built, pushed, and this tag (and the one in cronjob.yaml) bumped by
           # .github/workflows/docker-publish.yml on every push to main --
           # ArgoCD picks up the change here and rolls it out on its own.
           image: ghcr.io/danything/yuzuriha:870917ed5dd1e42e0447b8bfde53db38d4947a1c
           imagePullPolicy: Always
           ports:
             - containerPort: 5173
-          env:
-            - name: TZ
-              value: Asia/Tokyo
-            # Rebuild every morning at 9. Fetching all five sources takes a few
-            # minutes; Bun.cron will not start a second run on top of one that
-            # is still going.
-            - name: BUILD_CRON
-              value: "0 9 * * *"
-          # The first build on an empty volume takes minutes, and until it
-          # finishes there is no map.json -- so probe the page, not the data.
+          # Until the first build there is no map.json, so probe the page, not
+          # the data.
           readinessProbe:
             httpGet:
               path: /index.html
@@ -67,20 +64,20 @@ spec:
             periodSeconds: 15
             failureThreshold: 4
           volumeMounts:
-            # Raw responses, the geocode cache and map.json. Everything else in
-            # the image is read-only.
+            # map.json (written by the CronJob). Everything else in the image is
+            # read-only.
             - name: data
               mountPath: /usr/src/app/data
+              readOnly: true
             # The root filesystem is read-only; give it somewhere to write.
             - name: tmp
               mountPath: /tmp
           resources:
             requests:
-              cpu: 50m
-              memory: 128Mi
+              cpu: 10m
+              memory: 32Mi
             limits:
-              # A build holds every source's raw JSON in memory at once.
-              memory: 1Gi
+              memory: 256Mi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
