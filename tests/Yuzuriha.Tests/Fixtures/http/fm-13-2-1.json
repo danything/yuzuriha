@@ -1,0 +1,66 @@
+{
+ "success": true,
+ "data": {
+  "current_page": 1,
+  "last_page": 2,
+  "total": 3,
+  "data": [
+   {
+    "id": 1715,
+    "name": "【1円物件】北海道二海郡八雲町　函館市内より約1時間20分【山林あげます】【固定資産税0円】【維持管理費0円】",
+    "status_id": 2,
+    "status_title": "公開中",
+    "sale_price": "500",
+    "lat": "42.07",
+    "lng": "140.40",
+    "prefectures_name": "東京都",
+    "city": "二海郡八雲町",
+    "block": "栄浜",
+    "address": "379番33",
+    "area": "991.00",
+    "ground_name": "山林",
+    "construction_year": null,
+    "is_building": "3",
+    "sum_liked": "4",
+    "image_url": "https://fieldmatching.klc1809.com/storage/property/1715/images/thumbnail_1715_20250528112824.671734.webp",
+    "categories": [
+     {
+      "id": 1,
+      "name": "固定資産税0円物件"
+     },
+     {
+      "id": 2,
+      "name": "金額交渉OK"
+     },
+     {
+      "id": 5,
+      "name": "事業利用相談OK"
+     },
+     {
+      "id": 6,
+      "name": "維持管理費0円物件"
+     },
+     {
+      "id": 7,
+      "name": "いつでも見学OK"
+     },
+     {
+      "id": 11,
+      "name": "ほぼ0円物件"
+     },
+     {
+      "id": 12,
+      "name": "山林あげます"
+     },
+     {
+      "id": 13,
+      "name": "10万円以下物件"
+     }
+    ],
+    "registered_at": "2025-05-28 10:54:21",
+    "created_at": "2025-05-28T01:54:21.000000Z",
+    "updated_at": "2026-08-25T07:38:03.000000Z"
+   }
+  ]
+ }
+}

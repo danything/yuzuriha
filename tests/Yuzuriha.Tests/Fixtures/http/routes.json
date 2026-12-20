@@ -1,0 +1,162 @@
+[
+  {
+    "method": "GET",
+    "url": "https://souzokutochi-kokkokizoku.com/deflug/wp-json/wp/v2/posts?per_page=100&_embed=wp%3Afeaturedmedia&categories=43&page=1",
+    "headers": {
+      "x-wp-totalpages": "2"
+    },
+    "file": "md-43-1.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://souzokutochi-kokkokizoku.com/deflug/wp-json/wp/v2/posts?per_page=100&_embed=wp%3Afeaturedmedia&categories=43&page=2",
+    "headers": {
+      "x-wp-totalpages": "2"
+    },
+    "file": "md-43-2.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://souzokutochi-kokkokizoku.com/deflug/wp-json/wp/v2/posts?per_page=100&_embed=wp%3Afeaturedmedia&categories=42&page=1",
+    "headers": {
+      "x-wp-totalpages": "1"
+    },
+    "file": "md-42-1.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://souzokutochi-kokkokizoku.com/deflug/wp-json/wp/v2/posts?per_page=100&_embed=wp%3Afeaturedmedia&categories=41&page=1",
+    "headers": {
+      "x-wp-totalpages": "1"
+    },
+    "file": "md-41-1.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://ichi-estate.com/wp-json/wp/v2/posts?per_page=100&_embed=wp%3Afeaturedmedia&categories=23%2C24%2C25",
+    "headers": {
+      "x-wp-totalpages": "1"
+    },
+    "file": "ni.json"
+  },
+  {
+    "method": "POST",
+    "url": "https://fieldmatching.klc1809.com/api/property/search?page=1",
+    "body": {
+      "page": 1,
+      "sort": 1,
+      "prefecture_id": [
+        "1"
+      ]
+    },
+    "file": "fm-1-1-1.json"
+  },
+  {
+    "method": "POST",
+    "url": "https://fieldmatching.klc1809.com/api/property/search?page=1",
+    "body": {
+      "page": 1,
+      "sort": 1,
+      "prefecture_id": [
+        "13"
+      ]
+    },
+    "file": "fm-13-1-1.json"
+  },
+  {
+    "method": "POST",
+    "url": "https://fieldmatching.klc1809.com/api/property/search?page=2",
+    "body": {
+      "page": 2,
+      "sort": 1,
+      "prefecture_id": [
+        "13"
+      ]
+    },
+    "file": "fm-13-1-2.json"
+  },
+  {
+    "method": "POST",
+    "url": "https://fieldmatching.klc1809.com/api/property/search?page=1",
+    "body": {
+      "page": 1,
+      "sort": 2,
+      "prefecture_id": [
+        "13"
+      ]
+    },
+    "file": "fm-13-2-1.json"
+  },
+  {
+    "method": "POST",
+    "url": "https://fieldmatching.klc1809.com/api/property/search?page=2",
+    "body": {
+      "page": 2,
+      "sort": 2,
+      "prefecture_id": [
+        "13"
+      ]
+    },
+    "file": "fm-13-2-2.json"
+  },
+  {
+    "method": "GET",
+    "url": "https://ieichiba.com/tags/0-100manyen",
+    "file": "ie-list-1.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://ieichiba.com/tags/0-100manyen/page/2",
+    "file": "ie-list-2.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://ieichiba.com/project/P202601102今治高橋",
+    "file": "ie-detail-1.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://ieichiba.com/project/P202600997小矢部城山町",
+    "file": "ie-detail-2.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://zenkokuzeroen-fudosan.com/pages/24/",
+    "file": "zz-24.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://zenkokuzeroen-fudosan.com/pages/29/",
+    "file": "zz-empty.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://zenkokuzeroen-fudosan.com/pages/31/",
+    "file": "zz-empty.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://zenkokuzeroen-fudosan.com/pages/32/",
+    "file": "zz-empty.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://zenkokuzeroen-fudosan.com/pages/33/",
+    "file": "zz-empty.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://zenkokuzeroen-fudosan.com/pages/34/",
+    "file": "zz-empty.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://zenkokuzeroen-fudosan.com/pages/35/",
+    "file": "zz-empty.html"
+  },
+  {
+    "method": "GET",
+    "url": "https://zenkokuzeroen-fudosan.com/pages/36/",
+    "file": "zz-empty.html"
+  }
+]
