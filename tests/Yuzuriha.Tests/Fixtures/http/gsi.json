@@ -1,0 +1,224 @@
+{
+ "北海道茅部郡森町字砂原西3丁目298番21": [
+  {
+   "geometry": {
+    "coordinates": [
+     139.6,
+     34.71
+    ]
+   },
+   "properties": {
+    "title": "北海道茅部郡森町字砂原西3丁目298番"
+   }
+  }
+ ],
+ "東京都瀬棚郡今金町字美利河134番31": [
+  {
+   "geometry": {
+    "coordinates": [
+     131.8,
+     35.35
+    ]
+   },
+   "properties": {
+    "title": "東京都瀬棚郡今金町字美利河134番"
+   }
+  }
+ ],
+ "岡山県井原市美星町宇戸谷": [
+  {
+   "geometry": {
+    "coordinates": [
+     138.4,
+     38.33
+    ]
+   },
+   "properties": {
+    "title": "岡山県井原市美星町宇"
+   }
+  }
+ ],
+ "岩手県奥州市前沢生母": [
+  {
+   "geometry": {
+    "coordinates": [
+     130.8,
+     39.99
+    ]
+   },
+   "properties": {
+    "title": "岩手県奥州市前沢"
+   }
+  }
+ ],
+ "新潟県柏崎市西山町": [
+  {
+   "geometry": {
+    "coordinates": [
+     138.94,
+     40.95
+    ]
+   },
+   "properties": {
+    "title": "新潟県柏崎市西"
+   }
+  }
+ ],
+ "長野県東御市滋野": [
+  {
+   "geometry": {
+    "coordinates": [
+     133.71,
+     35.51
+    ]
+   },
+   "properties": {
+    "title": "長野県東御市"
+   }
+  }
+ ],
+ "栃木県日光市町谷": [
+  {
+   "geometry": {
+    "coordinates": [
+     137.2,
+     36.42
+    ]
+   },
+   "properties": {
+    "title": "栃木県日光市"
+   }
+  }
+ ],
+ "山形県尾花沢市大字延沢": [
+  {
+   "geometry": {
+    "coordinates": [
+     134.87,
+     38.84
+    ]
+   },
+   "properties": {
+    "title": "山形県尾花沢市大字"
+   }
+  }
+ ],
+ "愛媛県喜多郡内子町": [],
+ "島根県浜田市日脚町": [
+  {
+   "geometry": {
+    "coordinates": [
+     138.25,
+     37.09
+    ]
+   },
+   "properties": {
+    "title": "島根県浜田市日"
+   }
+  }
+ ],
+ "静岡県熱海市上多賀字三地山1042-134": [
+  {
+   "geometry": {
+    "coordinates": [
+     130.67,
+     33.5
+    ]
+   },
+   "properties": {
+    "title": "静岡県熱海市上多賀字三地山1042-1"
+   }
+  }
+ ],
+ "京都府亀岡市東別院町鎌倉": [
+  {
+   "geometry": {
+    "coordinates": [
+     133.85,
+     32.22
+    ]
+   },
+   "properties": {
+    "title": "京都府亀岡市東別院町"
+   }
+  }
+ ],
+ "鹿児島県桜島武町342番1": [
+  {
+   "geometry": {
+    "coordinates": [
+     131.87,
+     33.71
+    ]
+   },
+   "properties": {
+    "title": "鹿児島県桜島武町342"
+   }
+  }
+ ],
+ "富山県小矢部市": [
+  {
+   "geometry": {
+    "coordinates": [
+     138.84,
+     36.66
+    ]
+   },
+   "properties": {
+    "title": "富山県小矢"
+   }
+  }
+ ],
+ "北海道奈井江町②": [
+  {
+   "geometry": {
+    "coordinates": [
+     139.66,
+     40.31
+    ]
+   },
+   "properties": {
+    "title": "北海道奈井江"
+   }
+  }
+ ],
+ "北海道奈井江町①": [
+  {
+   "geometry": {
+    "coordinates": [
+     139.65,
+     40.3
+    ]
+   },
+   "properties": {
+    "title": "北海道奈井江"
+   }
+  }
+ ],
+ "秋田県能代市末広町": [
+  {
+   "geometry": {
+    "coordinates": [
+     131.85,
+     40.1
+    ]
+   },
+   "properties": {
+    "title": "秋田県能代市末"
+   }
+  }
+ ],
+ "福島県天栄村": [
+  {
+   "geometry": {
+    "coordinates": [
+     133.24,
+     36.37
+    ]
+   },
+   "properties": {
+    "title": "福島県天"
+   }
+  }
+ ]
+}

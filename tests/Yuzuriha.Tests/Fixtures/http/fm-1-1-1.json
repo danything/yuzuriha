@@ -1,0 +1,70 @@
+{
+ "success": true,
+ "data": {
+  "current_page": 1,
+  "last_page": 1,
+  "total": 1,
+  "data": [
+   {
+    "id": 1906,
+    "name": "【北海道山林あげます！☆1円物件！】北海道茅部郡森町「新日本三景」大駒ヶ岳至近！【10万円以下物件】【固定資産税・維持管理費0円】",
+    "status_id": 2,
+    "status_title": "交渉中",
+    "sale_price": "1",
+    "lat": null,
+    "lng": null,
+    "prefectures_name": "北海道",
+    "city": "茅部郡森町",
+    "block": "",
+    "address": "字砂原西3丁目298番21,298番22（合計2筆）",
+    "area": "879.00",
+    "ground_name": "山林",
+    "construction_year": 1985,
+    "is_building": "3",
+    "sum_liked": "3",
+    "image_url": "https://fieldmatching.klc1809.com/storage/property/1906/images/thumbnail_1906_20250827113323.088887.webp",
+    "categories": [
+     {
+      "id": 1,
+      "name": "固定資産税0円物件"
+     },
+     {
+      "id": 2,
+      "name": "金額交渉OK"
+     },
+     {
+      "id": 5,
+      "name": "事業利用相談OK"
+     },
+     {
+      "id": 6,
+      "name": "維持管理費0円物件"
+     },
+     {
+      "id": 7,
+      "name": "いつでも見学OK"
+     },
+     {
+      "id": 11,
+      "name": "ほぼ0円物件"
+     },
+     {
+      "id": 12,
+      "name": "山林あげます"
+     },
+     {
+      "id": 13,
+      "name": "10万円以下物件"
+     },
+     {
+      "id": 14,
+      "name": "土地あげます"
+     }
+    ],
+    "registered_at": "2025-08-27 11:10:44",
+    "created_at": "2025-08-27T02:10:44.000000Z",
+    "updated_at": "2026-08-25T07:38:03.000000Z"
+   }
+  ]
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "success": true,
+ "data": {
+  "current_page": 2,
+  "last_page": 2,
+  "total": 3,
+  "data": [
+   {
+    "id": 2284,
+    "name": "☆モエレ沼公園近く！の原野227㎡！【☆北海道の土地あげます！☆1円物件！】【固定資産税0円!】北海道江別市",
+    "status_id": 2,
+    "status_title": "公開中",
+    "sale_price": "1",
+    "lat": "43.12",
+    "lng": "141.48",
+    "prefectures_name": "東京都",
+    "city": "江別市",
+    "block": "角山",
+    "address": "449番503",
+    "area": "227.00",
+    "ground_name": "原野",
+    "construction_year": null,
+    "is_building": "2",
+    "sum_liked": "9",
+    "image_url": "https://fieldmatching.klc1809.com/storage/property/2284/images/thumbnail_2284_20260310132148.703143.webp",
+    "categories": [
+     {
+      "id": 1,
+      "name": "固定資産税0円物件"
+     },
+     {
+      "id": 2,
+      "name": "金額交渉OK"
+     },
+     {
+      "id": 5,
+      "name": "事業利用相談OK"
+     },
+     {
+      "id": 6,
+      "name": "維持管理費0円物件"
+     },
+     {
+      "id": 7,
+      "name": "いつでも見学OK"
+     },
+     {
+      "id": 11,
+      "name": "ほぼ0円物件"
+     },
+     {
+      "id": 12,
+      "name": "山林あげます"
+     },
+     {
+      "id": 13,
+      "name": "10万円以下物件"
+     },
+     {
+      "id": 14,
+      "name": "土地あげます"
+     }
+    ],
+    "registered_at": "2026-03-10 11:55:48",
+    "created_at": "2026-03-10T02:55:48.000000Z",
+    "updated_at": "2026-08-27T08:00:44.000000Z"
+   }
+  ]
+ }
+}
