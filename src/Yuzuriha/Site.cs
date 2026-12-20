@@ -144,7 +144,10 @@ public sealed class Resource
 /// </summary>
 public sealed class MapData(string path)
 {
-    (long Size, DateTime Modified, Resource Resource)? current;
+    sealed record Snapshot(long Size, DateTime Modified, Resource Resource);
+
+    /// <summary>要求は並んで来るので、組を丸ごと 1 つの参照で差し替える (読みかけに半分だけ替わった組を見せない)</summary>
+    Snapshot? current;
 
     public Resource? Current()
     {
@@ -156,7 +159,7 @@ public sealed class MapData(string path)
         try { bytes = File.ReadAllBytes(path); }
         catch (FileNotFoundException) { return null; }
         var resource = new Resource(bytes, Resource.TypeOf(path));
-        current = (info.Length, info.LastWriteTimeUtc, resource);
+        current = new Snapshot(info.Length, info.LastWriteTimeUtc, resource);
         return resource;
     }
 }
