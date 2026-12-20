@@ -34,6 +34,7 @@ public sealed class CurrentPageTests
     [DataRow("※商談中【愛知県】土地", "商談中", "商談中")]
     [DataRow("※再募集【福島県】土地", "注目", "募集中")]
     [DataRow("【福島県天栄村】土地", "NEW", "募集中")]
+    [DataRow("※見学は受付終了の後も相談可 土地", null, "募集中")]
     public void 頭の印と札のどちらかで決める(string label, string? mark, string? status) =>
         Assert.AreEqual(status, Zenkoku.StatusOf(new ZenkokuItem("1-1", "", label, "2026-12-01", 24, mark)));
 

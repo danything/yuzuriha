@@ -167,7 +167,7 @@ public sealed partial class Zenkoku : Source
     private static partial Regex Bracket();
 
     /// <summary>頭の「※成約済み」など (【 の手前まで)</summary>
-    [GeneratedRegex("^\\s*※([^【]*)")]
+    [GeneratedRegex("^\\s*※([^【]*)(?=【)")]
     private static partial Regex Prefix();
 
     [GeneratedRegex("成約|終了|中止")]
