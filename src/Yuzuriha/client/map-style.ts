@@ -3,7 +3,7 @@
  * (試験できるように)。
  *
  * 下地は danything/sonae と同じ: 地理院タイル「写真」(引いたときは NASA の Blue Marble) の上に、地理院地図Vector (国土地理院最適化ベクトルタイル) の
- * 道路と注記 (地名・施設の記号) を重ねる。注記の層は tools/gsi/build.ts が assets/gsi/anno.json に書き出し、
+ * 道路と注記 (地名・施設の記号) を重ねる。注記の層は tools/gsi.ts が wwwroot/gsi/anno.json に書き出し、
  * 地図を作ったあとで差し込む (`ANNO_BEFORE` の下)。
  */
 
@@ -31,10 +31,10 @@ export const BLUE_MARBLE_TILES =
 export const GSI_VECTOR_URL =
   "https://cyberjapandata.gsi.go.jp/xyz/optimal_bvmap-v1/optimal_bvmap-v1.pmtiles";
 
-/** 地図の字に使う端末の字体 (字体のファイルは外から読まない。tools/gsi/build.ts と同じ) */
+/** 地図の字に使う端末の字体 (字体のファイルは外から読まない。tools/gsi.ts と同じ) */
 export const TEXT_FONT = ["Noto Sans JP", "sans-serif"];
 
-/* 取得元をまたいで揃えた語（build.ts で正規化してある） */
+/* 取得元をまたいで揃えた語（サーバーの Collect/Builder.cs で正規化してある） */
 export const STATUS_COLORS: Record<string, string> = {
   募集中: "#34d399",
   商談中: "#fbbf24",
@@ -142,7 +142,7 @@ export function roadLayers(): Record<string, unknown>[] {
 
 /**
  * 下地と、物件の層。物件のデータは地図を作ったあとで setData する。
- * 出典は MapLibre の (i) には出さず、地図の隅にいつも出す (index.html の `map-credit`)。
+ * 出典は MapLibre の (i) には出さず、地図の隅にいつも出す (ページ (Slices/Index.cshtml) の `map-credit`)。
  * そのため source の attribution は書かない
  */
 export function buildStyle(

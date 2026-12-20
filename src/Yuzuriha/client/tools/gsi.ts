@@ -2,22 +2,21 @@
  * 地理院地図Vector (国土地理院最適化ベクトルタイル) の注記の層とスプライトを、yuzuriha が自分で配る形にする
  * (README の「地図」)。コンテナの中で動かす:
  *
- *   wslc run --rm -v "$PWD:/usr/src/app" -w /usr/src/app oven/bun:1.4.4-slim bun tools/gsi/build.ts
+ *   wslc run --rm -v "$PWD:/app" -w /app/src/Yuzuriha/client oven/bun:1.5.0-slim bun tools/gsi.ts
  *
  * - 元は国土地理院が公開しているスタイル (https://github.com/gsi-cyberjapan/optimal_bvmap の
  *   style/std.json) とスプライト。国土地理院コンテンツ利用規約 (公共データ利用規約 第 1.0 版) で、出典を書けば使える
- * - 注記 (Anno) の層だけを取り出す。道路は写真の上で読める色で自分で描く (`src/map-style.ts`)
+ * - 注記 (Anno) の層だけを取り出す。道路は写真の上で読める色で自分で描く (`map-style.ts`)
  * - 字体 (glyphs) は読まない。text-font を端末の字体に替え、MapLibre が端末の中で字を描く (外から字体を読まない)
  * - 写真の上で読めるよう、字は白、縁を黒く太くする
  */
 
-// このファイル自体はモジュールとして扱わせる（トップレベル await のため）
-export {};
+import { join } from "node:path";
 
 const BASE = "https://gsi-cyberjapan.github.io/optimal_bvmap/";
-const OUT = "src/Yuzuriha/wwwroot/gsi";
+const OUT = join(import.meta.dir, "../../wwwroot/gsi");
 
-/** 端末の字体。src/map-style.ts の TEXT_FONT と同じ (MapLibre は glyphs の URL が無いと、この名前を CSS の字体として端末の中で字を描く) */
+/** 端末の字体。map-style.ts の TEXT_FONT と同じ (MapLibre は glyphs の URL が無いと、この名前を CSS の字体として端末の中で字を描く) */
 const TEXT_FONT = ["Noto Sans JP", "sans-serif"];
 
 type Layer = {

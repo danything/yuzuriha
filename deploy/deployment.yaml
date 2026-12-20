@@ -50,16 +50,16 @@ spec:
           imagePullPolicy: Always
           ports:
             - containerPort: 5173
-          # Until the first build there is no map.json, so probe the page, not
+          # Until the first build there is no map.json, so probe the server, not
           # the data.
           readinessProbe:
             httpGet:
-              path: /index.html
+              path: /healthz
               port: 5173
             periodSeconds: 5
           livenessProbe:
             httpGet:
-              path: /index.html
+              path: /healthz
               port: 5173
             periodSeconds: 15
             failureThreshold: 4
@@ -69,9 +69,6 @@ spec:
             - name: data
               mountPath: /usr/src/app/data
               readOnly: true
-            # The root filesystem is read-only; give it somewhere to write.
-            - name: tmp
-              mountPath: /tmp
           resources:
             requests:
               cpu: 10m
@@ -87,5 +84,3 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: yuzuriha-data
-        - name: tmp
-          emptyDir: {}

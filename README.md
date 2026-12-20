@@ -1,7 +1,7 @@
 # yuzuriha
 
 0円物件を掲載サイトから集めて、**衛星写真の地図**に表示するサイト。サイト名は**譲葉**。
-自宅クラスタ（[`deploy/`](deploy/)）に `server.ts` を常時デプロイしてあり、そこが配信する。
+自宅クラスタ（[`deploy/`](deploy/)）に常時デプロイしてあり、そこが配信する (2026-12 に Bun から .NET へ移した)。
 以前は GitHub Pages の静的サイトとしても同じものを配っていたが、DNSを自宅に
 切り替えた上で Pages 側は削除済み。
 
@@ -18,36 +18,35 @@
 
 ## 構成
 
+配信も収集も .NET (ASP.NET Core + Native AOT) の実行ファイル 1 つ。引数なしで配信、引数つきで収集。
+画面の動きは素の TypeScript で、Bun で検査して束ね、実行ファイルに埋め込む (Bun は組むときだけ)。
+
 ```text
-app.ts            CLI。取得・住所検索・生成を呼び分けるだけ
-build.ts          取得 → 住所検索 → map.json。ステータスと地方もここで揃える
-server.ts         配信と定期ビルド (Bun.serve + Bun.cron)。手元でも自宅鯖でも同じもの
-versioning.ts     index.html の assets/ の URL に中身の版 (?v=) を足す。版の付いた URL だけ長くキャッシュ
-sources/          取得元ごとの実装（1ファイル1サイト）
-  index.ts          取得元の一覧。ここに足せば全部の処理に乗る
-  common.ts         名乗り・待ち・生データの置き場・住所と価格の読み方
-  fieldmatching.ts  フィールドマッチング
-  makedosan.ts      負動産の掲示板
-  nisumel.ts        NISUMEL
-  ieichiba.ts       家いちば
-  zenkokuzeroen.ts  全国０円不動産
-geocode.ts        座標が無い物件を住所から引く（国土地理院API）
-types.ts          地図が読む共通の物件型
-index.html        地図ページ（下の「画面」）
-src/main.ts       MapLibre GL の地図・絞り込み・一覧（TypeScript）
-src/map-style.ts  地図の下地と重ねる層（写真・道路・物件の印）
-src/places.ts     地名・住所の検索の問い合わせ（国土地理院の住所検索。ここだけ替えれば移せる）
-src/place-search.ts 検索の欄の場所の候補（一覧の絞り込みは src/main.ts）
-src/locate.ts     現在地を自動で始めるかの決め方と、現在地の点と誤差の円
-build-web.ts      src/ を assets/ に書き出す
-tools/gsi/build.ts 地理院地図Vector の注記の層とスプライトを assets/gsi/ に写す（bun tools/gsi/build.ts）
-assets/styles.css 見た目（ここは手書き。sonae の app.css のトークンを写したもの。下の「画面」）
-assets/blades.css 生成物。Blades（Pico）の部品を build-web.ts が node_modules から 1 つにまとめて置く
-assets/favicon.svg, assets/apple-touch-icon.png  アイコン（手書き）
-assets/gsi/       地理院の注記の層 (anno.json) とスプライト。tools/gsi/build.ts の生成物だが Git に入れる
-assets/main.js    生成物。maplibre-gl.* も生成時に置かれる
-Dockerfile        実行イメージ。server.ts を bun build --compile --trim で 1 つの実行ファイルにし、distroless (glibc だけ) に置く
-compose.yml       ローカル実行。認証情報は compose.override.yml で上書きする
+src/Yuzuriha/
+  Program.cs        入口。引数があれば収集 (Collect/Cli.cs)、無ければ配信
+  App.cs, Site.cs   配信。/ と /map.json と /assets/**、/healthz。ETag・圧縮 (zstd/gzip)・キャッシュの決まり
+  Versioning.cs     assets/ の URL に付ける中身の版 (?v=)。版の付いた URL だけ長くキャッシュ
+  Assets.cs         埋め込んだ wwwroot と、ページ (Slices/Index.cshtml、RazorSlices) を起動時に 1 度作る
+  Collect/          収集
+    Cli.cs            build / fetch [fm|md|ni|ie|zz] / geocode / json
+    Builder.cs        取得 → 住所検索 → map.json。ステータスと地方もここで揃える
+    Sources/          取得元ごとの実装 (1 ファイル 1 サイト)。Builder.cs の Sources に並べれば全部の処理に乗る
+    Fetcher.cs        名乗り (User-Agent)・待ち・HTTP
+    Html.cs           HTML を読む (AngleSharp)
+    Geocoder.cs       座標が無い物件を住所から引く (国土地理院 API)。結果は data/geocode-cache.json に覚える
+  client/           画面の TypeScript と CSS (bun lint・bun fmt・bun check・bun test、bun run bundle で wwwroot へ)
+    main.ts           MapLibre GL の地図・絞り込み・一覧
+    map-style.ts      地図の下地と重ねる層 (写真・道路・物件の印)
+    places.ts         地名・住所の検索の問い合わせ (国土地理院の住所検索。ここだけ替えれば移せる)
+    place-search.ts   検索の欄の場所の候補 (一覧の絞り込みは main.ts)
+    locate.ts         現在地を自動で始めるかの決め方と、現在地の点と誤差の円
+    styles.css        見た目 (手書き。sonae の app.css のトークンを写したもの。下の「画面」)
+    build.ts          束ねて wwwroot に書き出す。maplibre-gl の dist と Blades の部品も写す
+    tools/gsi.ts      地理院地図Vector の注記の層とスプライトを wwwroot/gsi/ に写す
+  wwwroot/          手で置くもの (favicon・apple-touch-icon・gsi/) と、client が書き出すもの (Git 管理外)
+tests/Yuzuriha.Tests/  単体テスト (MSTest)。Fixtures/golden は Bun 版で固めた取得の結果
+tests/e2e/        実行ファイルを外から叩く試験 (bun test)
+Dockerfile        client → test → build (AOT) → e2e → 実行 (chiseled、シェル無し、uid 65532)
 deploy/           自宅クラスタ用のマニフェスト。ArgoCD が追従してデプロイする
 data/             生成物。すべて Git 管理外
   map.json          地図が読む軽量データ
@@ -55,71 +54,49 @@ data/             生成物。すべて Git 管理外
   geocode-cache.json 住所検索の結果
 ```
 
-`data/` は丸ごと生成物なので、消しても `bun app.ts` で作り直せる
-（住所検索のキャッシュも消えるため、その分だけ国土地理院APIを引き直す）。
-公開時は `data/map.json` をサイト直下の `/map.json` として配る。
+`data/` は丸ごと生成物なので、消しても `yuzuriha build` で作り直せる
+(住所検索のキャッシュも消えるため、その分だけ国土地理院 API を引き直す)。
+配信は `data/map.json` を `/map.json` として配る。
 
 ## 使い方
 
+ホストには何も入れず、コンテナで動かす (`docker` は `wslc` でも同じ)。
+
 ```bash
-bun app.ts              # 取得 → 住所検索 → map.json
-bun app.ts fetch        # すべての取得元から取得する
-bun app.ts fetch fm     # 1つの取得元だけ（fm / md / ni / ie / zz）
-bun app.ts geocode      # 座標が無い物件の住所を国土地理院APIで引く
-bun app.ts json         # 生データから map.json を作る
-bun build-web.ts        # src/main.ts を assets/ に書き出す
-bun tools/gsi/build.ts  # 地理院の注記の層とスプライトを assets/gsi/ に写し直す
-bun run dev             # フロントをビルドして http://localhost:5173/ で確認
-bun server.ts           # 配信のみ (BUILD_CRON を入れると定期ビルドも走る)。引数を付けると app.ts と同じ
-bun run lint            # bun lint (Bun の既定の規則) と書式 (bun fmt --check)。直すのは bun run format
-bun check               # 型
-bun test                # テスト
+docker build -t yuzuriha .                    # 画面の検査・単体テストは --target test、e2e は --target e2e
+docker run --rm -p 5173:5173 -v "$PWD/data:/usr/src/app/data" yuzuriha               # http://localhost:5173/
+docker run --rm -v "$PWD/data:/usr/src/app/data" yuzuriha build        # 取得 → 住所検索 → map.json
+docker run --rm -v "$PWD/data:/usr/src/app/data" yuzuriha fetch fm     # 1 つの取得元だけ (fm / md / ni / ie / zz)
+docker run --rm -v "$PWD/data:/usr/src/app/data" yuzuriha geocode      # 座標が無い物件の住所を引く
+docker run --rm -v "$PWD/data:/usr/src/app/data" yuzuriha json         # 生データから map.json を作る
 ```
 
-取得元を足すときは `sources/` にファイルを1つ作り、`sources/index.ts` の
-`SOURCES` に並べる。取得・住所検索・`map.json` への合流はそれだけで通る。
+イメージは uid 65532 で動くので、手元の `data/` はその uid が書ける形にしておく。
+画面だけ直すときは `src/Yuzuriha/client` で `bun run bundle` してから `dotnet run --project src/Yuzuriha`。
 
 ### 環境変数
 
-| 変数               | 意味                                                                                                  |
-| ------------------ | ----------------------------------------------------------------------------------------------------- |
-| `FM_MAX_PRICE`     | フィールドマッチングで地図に載せる価格の上限。既定 `1`（円）                                          |
-| `IE_MAX_PRICE`     | 家いちばで地図に載せる価格の上限。既定 `0`（円）                                                      |
-| `FETCH_DELAY_MS`   | 取得の間隔。既定 `700`（ミリ秒）                                                                      |
-| `GEOCODE_DELAY_MS` | 住所検索の間隔。既定 `500`（ミリ秒）                                                                  |
-| `HTTPS_PROXY`      | 海外IPから負動産の掲示板・NISUMEL を取得する際に迂回させる。プロセス全体の `fetch` に掛かる。下記参照 |
-| `PORT`             | 配信するポート。既定 `5173`                                                                           |
-| `BUILD_CRON`       | 定期ビルドの時刻（例 `0 9 * * *`）。空なら定期ビルドをしない                                          |
-| `TZ`               | `BUILD_CRON` を読む時間帯。既定 `Asia/Tokyo`                                                          |
+| 変数               | 意味                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------ |
+| `FM_MAX_PRICE`     | フィールドマッチングで地図に載せる価格の上限。既定 `1`（円）                                     |
+| `IE_MAX_PRICE`     | 家いちばで地図に載せる価格の上限。既定 `0`（円）                                                 |
+| `FETCH_DELAY_MS`   | 取得の間隔。既定 `700`（ミリ秒）                                                                 |
+| `GEOCODE_DELAY_MS` | 住所検索の間隔。既定 `500`（ミリ秒）                                                             |
+| `HTTPS_PROXY`      | 海外 IP から負動産の掲示板・NISUMEL を取得する際に迂回させる (HttpClient の既定が読む)。下記参照 |
+| `PORT`             | 配信するポート。既定 `5173`                                                                      |
 
-ローカルでは `compose.override.yml` に書く（Git 管理外）。
-
-```bash
-cp compose.override.yml.example compose.override.yml   # 値を書き換えて使う
-docker compose up --build                              # https://yuzuriha.localhost/
-```
-
-コンテナはポートを公開せず、[danything/genkan](https://github.com/danything/genkan)
-（caddy-docker-proxy）にホスト名で振り分けてもらう。先に genkan を起動しておくこと。
-
-```bash
-curl -sf https://raw.githubusercontent.com/danything/genkan/main/init.sh | sh -s
-```
-
-`bun run dev` で直に動かす場合は `http://localhost:5173/`。
-
-自宅クラスタでは [`deploy/deployment.yaml`](deploy/deployment.yaml) に直接書く。
+自宅クラスタでは [`deploy/`](deploy/) のマニフェストに直接書く。
 イメージのビルド自体（`.github/workflows/docker-publish.yml`）はこれらの変数を
 読まないので、GitHub Actions の Secrets には登録していない。
 
 ## 画面
 
 見た目は [danything/sonae](https://github.com/danything/sonae) にそろえてある（sonae は denpa の見た目の決まりに従う）。
-フレームワークは使わず、`index.html` と `src/main.ts`（素の TypeScript）と `assets/styles.css` のまま、CSS とマークアップだけを寄せた（持ち主の決定、2026-11-16。共通の部品にはしない）。
+フレームワークは使わず、ページ (`Slices/Index.cshtml`) と `client/main.ts`（素の TypeScript）と `client/styles.css` のまま、CSS とマークアップだけを寄せた（持ち主の決定、2026-11-16。共通の部品にはしない）。
 
-- 土台は [Blades](https://github.com/open-sveti/blades)（`@sveti/blades`。Pico の CSS）。sonae の `src/app.css` が読むのと同じ部品を `build-web.ts` が `assets/blades.css` にまとめ、その上に `assets/styles.css` を重ねる。
+- 土台は [Blades](https://github.com/open-sveti/blades)（`@sveti/blades`。Pico の CSS）。sonae の `src/app.css` が読むのと同じ部品を `client/build.ts` が `blades.css` にまとめ、その上に `styles.css` を重ねる。
   `styles.css` の色・字・余白・角丸・動きのトークン（`--so-*`）は sonae の `app.css` を写したもの。sonae の値を変えたら、こちらも合わせる
-- テーマは端末に合わせる（明るい・暗い）。`index.html` の頭のスクリプトが描く前に `<html data-theme>` を付ける。選ぶ設定は置かない
+- テーマは端末に合わせる（明るい・暗い）。ページの頭のスクリプトが描く前に `<html data-theme>` を付ける。選ぶ設定は置かない
 - **広い形（1000px から）:** 上に平らなヘッダー（左に名前、真ん中に検索の欄、右に「ほかのサイト」）。その下の左の残りの幅が地図、右が一覧の列（22rem。1600px から 26rem）。
   列の中に件数と更新日、絞り込み、一覧、いちばん下に物件の出典と注意文が並び、列の中で巻く
 - **スマホの形（1000px 未満。`<html data-phone>`）:** ヘッダーと列は出さない。地図が画面いっぱいに出て、下に下のタブ（地図・一覧）が浮く。
@@ -148,10 +125,10 @@ worker 用の chunk（`maplibre-gl-worker.mjs`）は別に配ることになる�
 maplibre-gl 6.x の dist は `maplibre-gl.mjs` と `maplibre-gl-worker.mjs` の 2 つで、
 前の版にあった共通の chunk（`maplibre-gl-shared.mjs`）は無い。CDN は使っていない。
 
-`assets/` のファイル名は固定（`main.js` など）なので、サーバ（`server.ts`）がページを返すときに
-`index.html` の `./assets/…` へ中身のハッシュを `?v=` で足す（`versioning.ts`）。版の付いた URL は
+`assets/` のファイル名は固定（`main.js` など）なので、ページ（`Slices/Index.cshtml`）は
+`./assets/…` に中身のハッシュを `?v=` で付けて書く（`Versioning.cs`・`Assets.cs`）。版の付いた URL は
 1 年 `immutable` でキャッシュさせ、版の無い URL（maplibre が自分で読む worker の chunk、
-`assets/gsi/` の注記とスプライト）と古い版の URL は毎回問い合わせさせる（変わっていなければ 304）。
+`wwwroot/gsi/` の注記とスプライト）と古い版の URL は毎回問い合わせさせる（変わっていなければ 304）。
 以前は 1 時間キャッシュさせていて、デプロイしても Cloudflare とブラウザに古い `main.js` が残った。
 
 - 下地は [danything/sonae](https://github.com/danything/sonae) と同じ形にそろえてある（下の「地図の層と出典」）。
@@ -174,21 +151,21 @@ maplibre-gl 6.x の dist は `maplibre-gl.mjs` と `maplibre-gl-worker.mjs` の 
 
 ### 地図の層と出典
 
-下から順に重ねる（`src/map-style.ts`）。
+下から順に重ねる（`client/map-style.ts`）。
 
-| 層               | 中身                                                                                                                                                                                                                                                                                       | 条件                                                                                                                                                                                                                                                                 |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 引いたときの下地 | NASA GIBS の Blue Marble（2004 年 8 月、陰影つき） `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg`（ズーム 0〜8。写真の下に 10 まで残す）                                                                | NASA の画像は著作権の制限が無い（[Data Use Guidance](https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance)）。キーも登録も要らず、ブラウザから直接読める（CORS `*`）。出典「NASA Earth Observatory」と GIBS の謝辞の文を書く |
-| 下地             | 地理院タイル「写真」 `https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg`（ズーム 9〜18。9 から 9.5 にかけて透かしから重ねる）。9〜13 は全国ランドサットモザイク、14〜18 はシームレス空中写真                                                                              | 国土地理院コンテンツ利用規約。申請は要らず、出典「国土地理院」と[地理院タイル一覧](https://maps.gsi.go.jp/development/ichiran.html)へのリンク。一覧の備考どおり Landsat8・GEBCO・GRUS（© Axelspace）も書く                                                           |
-| 道路             | 地理院地図Vector（国土地理院最適化ベクトルタイル）の道路中心線（`RdCL`）。高速道路（ズーム 6 から）・国道（7）・都道府県道（10）・ほかの道（13）を、黒い縁取りの上に明るい線で引く（`roadLayers`）。国土地理院のスタイルの道路の色は写真の上で沈むので使わない                             | 下の「地理院地図Vector」                                                                                                                                                                                                                                             |
-| 地名と施設の記号 | 地理院地図Vector の注記（`Anno`）。国土地理院のスタイル `std.json` の注記の層 9 つを `tools/gsi/build.ts` で取り出し、字を白・縁を黒く太く（幅 1.6）し、字体を端末の字体に替えたもの（`assets/gsi/anno.json`）。記号は同じリポジトリのスプライトを写して自分で配る（`assets/gsi/sprite/`） | 下の「地理院地図Vector」                                                                                                                                                                                                                                             |
-| 検索で選んだ所   | 白い縁の橙の丸（下の「検索」）                                                                                                                                                                                                                                                             |                                                                                                                                                                                                                                                                      |
-| 物件             | ステータス別の色の点と、件数のクラスタ。写真の上で読めるよう、点は白い縁、クラスタは暗い地に緑の縁                                                                                                                                                                                         | 物件の出典は一覧の下                                                                                                                                                                                                                                                 |
-| 現在地           | 白い縁の青い点と、位置の誤差の淡い青の円（下の「現在地」）                                                                                                                                                                                                                                 | 端末の位置。サーバーには送らない                                                                                                                                                                                                                                     |
+| 層               | 中身                                                                                                                                                                                                                                                                                          | 条件                                                                                                                                                                                                                                                                 |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 引いたときの下地 | NASA GIBS の Blue Marble（2004 年 8 月、陰影つき） `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief/default/GoogleMapsCompatible_Level8/{z}/{y}/{x}.jpeg`（ズーム 0〜8。写真の下に 10 まで残す）                                                                   | NASA の画像は著作権の制限が無い（[Data Use Guidance](https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance)）。キーも登録も要らず、ブラウザから直接読める（CORS `*`）。出典「NASA Earth Observatory」と GIBS の謝辞の文を書く |
+| 下地             | 地理院タイル「写真」 `https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg`（ズーム 9〜18。9 から 9.5 にかけて透かしから重ねる）。9〜13 は全国ランドサットモザイク、14〜18 はシームレス空中写真                                                                                 | 国土地理院コンテンツ利用規約。申請は要らず、出典「国土地理院」と[地理院タイル一覧](https://maps.gsi.go.jp/development/ichiran.html)へのリンク。一覧の備考どおり Landsat8・GEBCO・GRUS（© Axelspace）も書く                                                           |
+| 道路             | 地理院地図Vector（国土地理院最適化ベクトルタイル）の道路中心線（`RdCL`）。高速道路（ズーム 6 から）・国道（7）・都道府県道（10）・ほかの道（13）を、黒い縁取りの上に明るい線で引く（`roadLayers`）。国土地理院のスタイルの道路の色は写真の上で沈むので使わない                                | 下の「地理院地図Vector」                                                                                                                                                                                                                                             |
+| 地名と施設の記号 | 地理院地図Vector の注記（`Anno`）。国土地理院のスタイル `std.json` の注記の層 9 つを `client/tools/gsi.ts` で取り出し、字を白・縁を黒く太く（幅 1.6）し、字体を端末の字体に替えたもの（`wwwroot/gsi/anno.json`）。記号は同じリポジトリのスプライトを写して自分で配る（`wwwroot/gsi/sprite/`） | 下の「地理院地図Vector」                                                                                                                                                                                                                                             |
+| 検索で選んだ所   | 白い縁の橙の丸（下の「検索」）                                                                                                                                                                                                                                                                |                                                                                                                                                                                                                                                                      |
+| 物件             | ステータス別の色の点と、件数のクラスタ。写真の上で読めるよう、点は白い縁、クラスタは暗い地に緑の縁                                                                                                                                                                                            | 物件の出典は一覧の下                                                                                                                                                                                                                                                 |
+| 現在地           | 白い縁の青い点と、位置の誤差の淡い青の円（下の「現在地」）                                                                                                                                                                                                                                    | 端末の位置。サーバーには送らない                                                                                                                                                                                                                                     |
 
 **出典の出し方:** 国土地理院の[出典の記載](https://www.gsi.go.jp/LAW/2930-meizi.html)は「システムやWebサイトに測量成果を利用する場合、原則、測量成果が表示画面に表示されている間は、常に見えるように表示画面に明示」とする。
 そのため MapLibre の出典の (i)（押すまで見えない）は出さず（`attributionControl: false`）、
-地図の角にぴったり付けた小さく薄い帯に「出典: 国土地理院 ほか」をいつも出す（`index.html` の `map-credit`）。
+地図の角にぴったり付けた小さく薄い帯に「出典: 国土地理院 ほか」をいつも出す（ページの `map-credit`）。
 押すと全文（地理院タイル・国土地理院最適化ベクトルタイルを加工したこと・写真の元の衛星画像・引いたときの Blue Marble・地名検索の問い合わせ先・MapLibre）が開く。
 Blue Marble は隅の短い出典には足さない（NASA は常に見える出典を求めていない。全文に書く）。
 
@@ -204,12 +181,12 @@ Blue Marble は隅の短い出典には足さない（NASA は常に見える出
 - 配信は `https://cyberjapandata.gsi.go.jp/xyz/optimal_bvmap-v1/optimal_bvmap-v1.pmtiles`（PMTiles の 1 ファイル、ズーム 4〜16）。
   範囲（Range）を指定して要るタイルだけを読む（CORS は `*`）。`pmtiles`（Protomaps、BSD-3-Clause）で MapLibre に読ませる（`main.js` に入る）。
   前の `{z}/{x}/{y}.pbf` はデータが 2023-10 で止まっているので使わない
-- 試験公開で、URL や属性が変わることがある。変わったら `src/map-style.ts` の `GSI_VECTOR_URL` と `tools/gsi/build.ts` を直す。
+- 試験公開で、URL や属性が変わることがある。変わったら `client/map-style.ts` の `GSI_VECTOR_URL` と `client/tools/gsi.ts` を直す。
   写真は出るのに道路と地名が全部消えたら、まずこの配信を疑う（[optimal_bvmap の README](https://github.com/gsi-cyberjapan/optimal_bvmap) にお知らせが出る）
 - [README](https://github.com/gsi-cyberjapan/optimal_bvmap) は国土地理院コンテンツ利用規約（公共データ利用規約 第 1.0 版）で使えるとしている。出典は「国土地理院最適化ベクトルタイル」と書き、加工したことも書く
 - **字体（glyphs）は読まない。** MapLibre 6 はスタイルに `glyphs` の URL が無いと、字を端末の字体でその場で描く。
   字体の名前は `"Noto Sans JP", sans-serif`（入っていない端末は既定のゴシック）。前はクラスタの件数だけ MapLibre の配布のフォントを外から読んでいたが、それもやめた
-- 注記とスプライトを写し直すときは `bun tools/gsi/build.ts`（コンテナの中で。`tools/gsi/build.ts` の頭のコメント）。
+- 注記とスプライトを写し直すときは `bun tools/gsi.ts`（`src/Yuzuriha/client` で、コンテナの中で。`client/tools/gsi.ts` の頭のコメント）。
   スプライトの `std@2x.*` は上流でも `std.*` と同じファイル（2026-11-16 に確かめた）なので、中身が同じなのは写し損ないではない
 
 前は Esri World Imagery を既定にして、国土地理院の写真・淡色地図への切替と Esri の地名ラベルを置いていた。
@@ -218,7 +195,7 @@ sonae の形（写真に道路と地名を重ねる）にそろえるため、�
 ### 検索
 
 ヘッダーの真ん中（スマホの形は「一覧」のタブの先頭）の欄 1 つで、物件の絞り込みと地名・住所への移動の両方をする
-（sonae の検索の欄と同じ形。一覧を絞るのは `src/main.ts`、場所の候補は `src/place-search.ts`・`src/places.ts`）。
+（sonae の検索の欄と同じ形。一覧を絞るのは `client/main.ts`、場所の候補は `client/place-search.ts`・`client/places.ts`）。
 
 - 打つと、一覧と地図の物件がその字で絞られる（物件名・所在地にその字を含むもの。大文字と小文字は区別しない）。語は URL のハッシュ（`q`）に入る
 - 同じ字で地名・住所も探し、欄の下に「場所の候補」を出す。候補を選ぶと、下のタブと dock に隠れていない所の真ん中へ寄せ
@@ -233,13 +210,13 @@ sonae の形（写真に道路と地名を重ねる）にそろえるため、�
 - Enter で探して読めないときは「住所を探せませんでした (国土地理院の住所検索)」と出す（打つのが止まって探したときは黙る）
 - 打った文字は**ブラウザから国土地理院へ直接送る**。譲葉のサーバーは通さず、残さない。Cookie は送らず、`Referer` も付けない
 - 住所検索は、外のアプリが使ってよいとも、使うなとも書いていない（運営は「主に地理院地図からの利用を想定」「必ずしも常にまた長期的に提供できるとは限らない」と答えている。[gsimaps#29](https://github.com/gsi-cyberjapan/gsimaps/issues/29)）。
-  使ってよいかを国土地理院に問い合わせている。替えるときは `src/places.ts`（`GSI_ADDRESS_SEARCH`・`gsiSearchUrl`・`parseGsi`）だけを替える
+  使ってよいかを国土地理院に問い合わせている。替えるときは `client/places.ts`（`GSI_ADDRESS_SEARCH`・`gsiSearchUrl`・`parseGsi`）だけを替える
 - 出典は地図の隅の全文に書く（住所の中身は CSIS シンプルジオコーディング実験（街区レベル位置参照情報））
 
 ### 現在地
 
 開いたら最初から、地図に現在地（白い縁の青い点と、位置の誤差 `accuracy` の淡い青の円）を出す（持ち主の決定、2026-11-16）。
-見た目・置き場所・動きは sonae の現在地（`src/lib/map/locate.ts`・`QuakeMap.svelte`・docs/map.md の「現在地」）にそろえ、違うのは既定だけ（`src/locate.ts`・`src/main.ts`）。
+見た目・置き場所・動きは sonae の現在地（`src/lib/map/locate.ts`・`QuakeMap.svelte`・docs/map.md の「現在地」）にそろえ、違うのは既定だけ（`client/locate.ts`・`client/main.ts`）。
 
 - ボタンは地図の右下、ズームのすぐ上の丸いボタン。オンの間は主の色のアイコンと短い下線、位置を探している間はアイコンを薄くし、取れたら真ん中に丸が入る。
   押すと切り替わる。オンの間は `navigator.geolocation.watchPosition` で追い続ける
@@ -259,9 +236,8 @@ sonae の形（写真に道路と地名を重ねる）にそろえるため、�
 （User-Agent は無関係。手元の日本のIPからは同じUAで 200 が返る）。
 
 自宅クラスタは日本のIPから動くので、本番の定期ビルドはこの 403 を踏まない。
-海外から `bun app.ts fetch` などを直接叩く場合だけ、`HTTPS_PROXY` に
-`https://ユーザー:パスワード@ホスト名` を設定すると迂回できる。Bun の `fetch` は
-`https://` 形式のプロキシと Basic 認証の両方に対応している。
+海外から `yuzuriha fetch` などを直接叩く場合だけ、`HTTPS_PROXY` に
+`https://ユーザー:パスワード@ホスト名` を設定すると迂回できる (HttpClient の既定がこの変数を読む。.NET 版ではまだ試していない)。
 
 （かつては GitHub Actions の定期ビルドが海外IPの Runner から動いていたため、
 負動産の掲示板と NISUMEL の取得ステップだけこのプロキシを経由させていた。
@@ -273,15 +249,15 @@ sonae の形（写真に道路と地名を重ねる）にそろえるため、�
 
 ## 自宅クラスタでの運用
 
-[`deploy/`](deploy/) にマニフェストを置いてある。配信も定期ビルドも `server.ts` の
-1プロセスなので、Deployment ひとつと、取得結果を残す PVC だけ。`danything`
+[`deploy/`](deploy/) にマニフェストを置いてある。配信の Deployment と、毎朝 9 時に同じイメージを `build` で動かす
+CronJob (`deploy/cronjob.yaml`) が、取得結果を残す PVC を共有する (書くのは CronJob だけ。配信は `map.json` が替わったら読み直す)。`danything`
 配下のリポジトリは `deploy/argocd.yaml` が ApplicationSet に拾われて自動デプロイ
 される。イメージは [`docker-publish.yml`](.github/workflows/docker-publish.yml)
 が `main` への push のたびに ghcr へ push し、同じジョブが
-`deploy/deployment.yaml` のタグをそのビルドの sha に書き換えて `main` に直接
+`deploy/deployment.yaml` と `deploy/cronjob.yaml` のタグをそのビルドの sha に書き換えて `main` に直接
 コミットする。ArgoCD はそのタグの変化を差分として検知して自動でロールアウト
 するので、手動で `kubectl rollout restart` する必要はない。
-イメージに bun は無いので、クラスタで手で回すときは `kubectl -n yuzuriha exec deploy/yuzuriha -- ./yuzuriha fetch` (`geocode`・`json` も app.ts と同じ)。
+イメージにシェルは無いので、収集を手で回すときは `kubectl -n yuzuriha create job --from=cronjob/yuzuriha-build <名前>`。
 
 `y.doany.io` は自宅に向け直し済みで、GitHub Pages（独自ドメインを含む）も
 削除した。これにより `5ym.github.io/zero-owner/` からのリダイレクトは消えている。

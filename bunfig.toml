@@ -1,4 +1,0 @@
-# SOPS が書くファイルは整形しない (sops edit のたびにインデント 4 で書き直す)
-[fmt]
-# 試験の fixture は取ってきた形・Bun 版が書いた形のまま残す
-ignorePatterns = ["deploy/*.sops.yaml", "tests/*/Fixtures/**"]

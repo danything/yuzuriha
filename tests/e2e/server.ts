@@ -1,13 +1,12 @@
 /**
- * 試験の相手のサーバーを立てる。新旧 (Bun の server.ts と .NET の実行ファイル) で同じ試験を流すため、
+ * 試験の相手のサーバーを立てる。Bun 版から移すときに新旧で同じ試験を流したので、
  * 外から HTTP で叩くだけにしている。
  *
- *   YUZURIHA_BIN   動かすコマンド (空白で区切る。例 `bun /app/server.ts`、`/out/Yuzuriha`)
- *   YUZURIHA_SITE  index.html と assets/ を写してくるフォルダ (実行ファイルに埋め込んでいない版だけ)
+ *   YUZURIHA_BIN   動かす実行ファイル
  *
  * 作業のフォルダは毎回新しく作り、data/ には試験の map.json だけを置く (本物の data/ は触らない)。
  */
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -19,13 +18,8 @@ export async function start(): Promise<Server> {
     throw new Error("YUZURIHA_BIN に試すサーバーのコマンドを入れてください");
   const dir = mkdtempSync(join(tmpdir(), "yuzuriha-e2e-"));
   mkdirSync(join(dir, "data"));
-  const site = process.env.YUZURIHA_SITE;
-  if (site) {
-    cpSync(join(site, "index.html"), join(dir, "index.html"));
-    cpSync(join(site, "assets"), join(dir, "assets"), { recursive: true });
-  }
   const port = 20000 + Math.floor(Math.random() * 20000);
-  const proc = Bun.spawn(bin.split(" "), {
+  const proc = Bun.spawn([bin], {
     cwd: dir,
     env: { ...process.env, PORT: String(port) },
     stdout: "ignore",

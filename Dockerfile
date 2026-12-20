@@ -4,7 +4,7 @@
 #
 #   docker build -t yuzuriha .
 #   docker build --target test .   # 画面の検査、C# の整形の確かめと単体テスト
-#   docker build --target e2e .    # e2e/ を AOT の実行ファイルに流す
+#   docker build --target e2e .    # tests/e2e/ を AOT の実行ファイルに流す
 
 ARG SDK_IMAGE=mcr.microsoft.com/dotnet/sdk:11.0.101-resolute-aot
 
@@ -51,11 +51,13 @@ ADD --chmod=644 --checksum=sha256:df1ead8112405db9f2abd4714c3cb90e4615246da5bb34
 
 # e2e: 配信は外から HTTP で叩くだけ、収集は引数を付けて動かすだけ (Bun 版にも同じ試験を流して振る舞いを固めた)
 FROM oven/bun:1.5.0-slim AS e2e
-WORKDIR /usr/src/app
-COPY e2e/ e2e/
-COPY tests/Yuzuriha.Tests/Fixtures/golden/ tests/Yuzuriha.Tests/Fixtures/golden/
-COPY --from=build /out/app/Yuzuriha .e2e-bin/
-RUN YUZURIHA_BIN=/usr/src/app/.e2e-bin/Yuzuriha bun test e2e
+WORKDIR /src/tests/e2e
+COPY tests/e2e/package.json tests/e2e/bun.lock ./
+RUN bun i --frozen-lockfile
+COPY tests/e2e/ ./
+COPY tests/Yuzuriha.Tests/Fixtures/golden/ ../Yuzuriha.Tests/Fixtures/golden/
+COPY --from=build /out/app/Yuzuriha /usr/local/bin/yuzuriha
+RUN bun lint && bun fmt --check && bun check && YUZURIHA_BIN=/usr/local/bin/yuzuriha bun test
 
 # シェルもパッケージマネージャも無い chiseled (glibc・OpenSSL・CA 証明書だけ)。AOT の実行ファイルは .NET の実行環境が要らないので runtime-deps。
 # tzdata は入れない (時刻は UTC でしか扱わない。毎朝 9 時の収集は CronJob の timeZone が決める)

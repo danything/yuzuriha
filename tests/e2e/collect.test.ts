@@ -1,13 +1,13 @@
 /**
  * 収集のサブコマンド (`json`) を外から動かす。生データ (Bun 版で作った golden) から map.json を作り、
- * golden の map.json と同じになるか (作った時刻を除く)。Bun 版と .NET 版の両方に同じものを流す。
+ * golden の map.json と同じになるか (作った時刻を除く)。移すときは Bun 版にも流した。
  */
 import { expect, test } from "bun:test";
 import { cpSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const golden = join(import.meta.dir, "../tests/Yuzuriha.Tests/Fixtures/golden");
+const golden = join(import.meta.dir, "../Yuzuriha.Tests/Fixtures/golden");
 
 test("生データから map.json を作る", async () => {
   const bin = process.env.YUZURIHA_BIN;
@@ -19,7 +19,7 @@ test("生データから map.json を作る", async () => {
       recursive: true,
       filter: (path) => !path.endsWith("map.json"),
     });
-    const proc = Bun.spawnSync([...bin.split(" "), "json"], { cwd: dir });
+    const proc = Bun.spawnSync([bin, "json"], { cwd: dir });
     expect(proc.exitCode).toBe(0);
     expect(proc.stdout.toString()).toContain(
       "map.json 出力完了 (19 件 / うち住所から推定 17 件 / 座標なし 1 件 / 価格で除外 1 件)",
