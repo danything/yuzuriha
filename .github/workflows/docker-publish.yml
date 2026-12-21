@@ -14,6 +14,8 @@ concurrency:
 env:
   REGISTRY: ghcr.io
 
+permissions: {}
+
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
