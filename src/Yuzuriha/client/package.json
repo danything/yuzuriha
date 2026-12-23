@@ -4,7 +4,7 @@
     "bundle": "bun build.ts"
   },
   "devDependencies": {
-    "@sveti/blades": "^3.1.5",
+    "@sveti/blades": "^3.1.6",
     "@types/bun": "^1.5.0",
     "maplibre-gl": "^6.23.1",
     "pmtiles": "^4.5.0"
