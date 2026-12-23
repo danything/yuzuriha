@@ -4,7 +4,7 @@
   "workspaces": {
     "": {
       "devDependencies": {
-        "@sveti/blades": "^3.1.4",
+        "@sveti/blades": "^3.1.5",
         "@types/bun": "^1.5.0",
         "maplibre-gl": "^6.23.1",
         "pmtiles": "^4.5.0",
@@ -30,7 +30,7 @@
 
     "@maplibre/vt-pbf": ["@maplibre/vt-pbf@4.3.5", "", { "dependencies": { "@mapbox/point-geometry": "^1.1.0", "@types/geojson": "^7946.0.16", "pbf": "^5.2.1" } }, "sha512-2loiHy9DHRxNihvx59J1S8xl2xf75DztBQjkrWeBiO7sv7yP0i8CrPH9zN/x594APWnQMxWe7dnmJaG8MeeXvA=="],
 
-    "@sveti/blades": ["@sveti/blades@3.1.4", "", {}, "sha512-NDTSNpDFTT8JmbeqlXqjLP3dHymdhJigHblgODLSut8pcweME3IPQh/KIJGncG7WLtdg2d0A5DN56V+sRF4isQ=="],
+    "@sveti/blades": ["@sveti/blades@3.1.5", "", {}, "sha512-xwOOt8Ce588STAVhkWY53dkxPnzR1Yj/Bk/cepyVU0KuXDmKGf5WFnfWqa3JSCtXsjqs/34A+PnjnFWrFLVQpA=="],
 
     "@types/bun": ["@types/bun@1.5.0", "", { "dependencies": { "bun-types": "1.5.0" } }, "sha512-0M9ZFP/obsQnRCvch2JAtu4i4NOCs3Joij6C/vIeAnAql2Af90NZbgrFIOY/5KCZPQ0ModYyEfF6iCD95zsawQ=="],
 
