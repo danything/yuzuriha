@@ -44,7 +44,7 @@ spec:
           containers:
             - name: build
               # Bumped together with deployment.yaml by docker-publish.yml.
-              image: ghcr.io/danything/yuzuriha:d4e4ae40907834d45fb4e9b22d85dbe352044480
+              image: ghcr.io/danything/yuzuriha:cf5f91ff85d63dbc861a5397dc63e74a14ea16d2
               imagePullPolicy: Always
               args: ["build"]
               volumeMounts:
