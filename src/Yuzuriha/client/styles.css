@@ -1291,16 +1291,6 @@ option {
   }
 }
 
-/*
- * ページをまたぐ移り変わり (cross-document view transitions)。JS は使わない。今はページが 1 枚なので、
- * 効くのはページを足したとき。知らないブラウザはふつうに移る
- */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
-  }
-}
-
 /* 動きを減らす設定の端末では、移り変わりの時間を 0 にし、繰り返す動きを付けない */
 @media (prefers-reduced-motion: reduce) {
   :root {

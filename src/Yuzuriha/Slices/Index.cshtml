@@ -47,10 +47,6 @@
     <script type="importmap">
       { "imports": { "maplibre-gl": "@Model("maplibre-gl.mjs")" } }
     </script>
-    <!-- 同じサイトの中のリンクは押す前に先読みする (今はページが 1 枚なので、効くのはページを足したとき) -->
-    <script type="speculationrules">
-      { "prerender": [{ "where": { "href_matches": "/*" }, "eagerness": "moderate" }] }
-    </script>
   </head>
   <body>
     <div class="shell" id="shell" data-view="map">
