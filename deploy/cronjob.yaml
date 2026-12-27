@@ -48,7 +48,7 @@ spec:
           containers:
             - name: build
               # Bumped together with deployment.yaml by docker-publish.yml.
-              image: ghcr.io/danything/yuzuriha:4b7ac9df5199f3365bfc4a5943e1088bce3d4eec
+              image: ghcr.io/danything/yuzuriha:154853590749f29b8ff0c3e899bbc577c8a6cba1
               # The tag is a commit sha, and the Deployment already runs it on this
               # node. Always would ask ghcr every morning and never start while
               # the home connection is down.

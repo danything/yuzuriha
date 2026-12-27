@@ -46,7 +46,7 @@ spec:
           # Built, pushed, and this tag (and the one in cronjob.yaml) bumped by
           # .github/workflows/docker-publish.yml on every push to main --
           # ArgoCD picks up the change here and rolls it out on its own.
-          image: ghcr.io/danything/yuzuriha:4b7ac9df5199f3365bfc4a5943e1088bce3d4eec
+          image: ghcr.io/danything/yuzuriha:154853590749f29b8ff0c3e899bbc577c8a6cba1
           # The tag is a commit sha, so a restart can use the copy on the node
           # even while ghcr is out of reach.
           imagePullPolicy: IfNotPresent
