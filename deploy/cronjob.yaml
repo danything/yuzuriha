@@ -25,6 +25,10 @@ spec:
       # Each source waits between requests, so this is generous; it only stops
       # a run that has hung.
       activeDeadlineSeconds: 3600
+      # KubeJobFailed fires for as long as a failed Job exists, even after a
+      # later run succeeds. A day leaves time to read the log; if the next run
+      # fails too, its own Job fires.
+      ttlSecondsAfterFinished: 86400
       template:
         metadata:
           labels:
@@ -45,7 +49,10 @@ spec:
             - name: build
               # Bumped together with deployment.yaml by docker-publish.yml.
               image: ghcr.io/danything/yuzuriha:4b7ac9df5199f3365bfc4a5943e1088bce3d4eec
-              imagePullPolicy: Always
+              # The tag is a commit sha, and the Deployment already runs it on this
+              # node. Always would ask ghcr every morning and never start while
+              # the home connection is down.
+              imagePullPolicy: IfNotPresent
               args: ["build"]
               volumeMounts:
                 # Raw responses, the geocode cache and map.json.

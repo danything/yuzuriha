@@ -47,7 +47,9 @@ spec:
           # .github/workflows/docker-publish.yml on every push to main --
           # ArgoCD picks up the change here and rolls it out on its own.
           image: ghcr.io/danything/yuzuriha:4b7ac9df5199f3365bfc4a5943e1088bce3d4eec
-          imagePullPolicy: Always
+          # The tag is a commit sha, so a restart can use the copy on the node
+          # even while ghcr is out of reach.
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5173
           # Until the first build there is no map.json, so probe the server, not
